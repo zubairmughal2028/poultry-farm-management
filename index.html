@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poultry Farm</title>
-<style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}button{background:green;color:#fff;border:0;border-radius:8px}.del{background:red;width:auto;padding:8px 12px}.item{border-bottom:1px solid #ddd;padding:10px 0}</style>
+<style>body{font-family:Arial;background:#e8f5e9;margin:0;padding:12px}.box{background:#fff;padding:15px;border-radius:16px;margin-bottom:15px;box-shadow:0 2px 8px #0002}input,button{width:100%;padding:13px;margin:6px 0;font-size:16px;box-sizing:border-box}input{border:2px solid #c8e6c9;border-radius:10px}button{background:#2e7d32;color:#fff;border:0;border-radius:12px;font-weight:bold}.del{background:#d32f2f;width:auto;padding:8px 12px}.item{border-bottom:1px solid #ddd;padding:10px 0}.head{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;text-align:center}.head input{border:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{margin:0;min-height:58px;font-size:15px}.blue{background:#1976d2}.orange{background:#ef6c00}.purple{background:#7b1fa2}.teal{background:#00897b}.brown{background:#6d4c41}.pink{background:#c2185b}.dark{background:#37474f}.red{background:#c62828}.gold{background:#f9a825;color:#000}</style>
 <script>
 function el(id){return document.getElementById(id)}
 function doLogin(){if(el('pin').value=='2412'){el('loginBox').style.display='none';el('mainApp').style.display='block';loadName();showBox('report')}else{alert('PIN galat hai')}}
 function loadName(){var n=localStorage.getItem('farmName')||'Poultry Farm';el('farmTitle').innerHTML='🐔 '+n;el('farmNameInput').value=n}
 function saveName(){var n=el('farmNameInput').value;if(!n){alert('Naam likho');return}localStorage.setItem('farmName',n);loadName();alert('Naam save ho gaya')}
-function showBox(id){var a=['recordForm','report','vaccineForm','waterForm','weightForm','expenseForm','feedForm','saleForm','profitForm','flockForm','fcrForm','mortalityForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters();drawWeights();drawExpenses();drawFeeds();drawSales();drawProfit();drawFlocks();drawFCR();drawMortalities()}
+function showBox(id){var a=['recordForm','report','vaccineForm','waterForm','weightForm','expenseForm','feedForm','saleForm','profitForm','flockForm','fcrForm','mortalityForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters();drawWeights();drawExpenses();drawFeeds();drawSales();drawProfit();drawFlocks();drawFCR();drawMortalities();window.scrollTo(0,document.body.scrollHeight)}
 var records=[],vaccines=[],waters=[],weights=[],expenses=[],feeds=[],sales=[],flocks=[],mortalities=[];
 try{records=JSON.parse(localStorage.getItem('records')||'[]')}catch(e){records=[]}
 try{vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]')}catch(e){vaccines=[]}
@@ -51,26 +51,28 @@ function drawMortalities(){var h='',roz=0;for(var i=0;i<mortalities.length;i++){
 function drawFCR(){var useBori=0,chooza=0,biki=0,gram=0;for(var i=0;i<feeds.length;i++){useBori+=Number(feeds[i].use||0)}for(var i=0;i<flocks.length;i++){chooza+=Number(flocks[i].chooza||0)}for(var i=0;i<sales.length;i++){biki+=Number(sales[i].num||0)}if(weights.length>0){gram=Number(weights[weights.length-1].gram||0)}var bachi=chooza-totalMari()-biki;var feedKg=useBori*50;var kulWazanKg=bachi*gram/1000;var h='<h3>Use hui Feed: '+useBori+' bori = '+feedKg+' kg</h3><h3>Bachi hui Murgi: '+bachi+'</h3><h3>Akhri Wazan: '+gram+' Gram</h3><h3>Kul Wazan: '+kulWazanKg.toFixed(0)+' kg</h3>';if(useBori>0&&bachi>0&&gram>0){h+='<h2>🌾 FCR: '+(feedKg/kulWazanKg).toFixed(2)+'</h2>'}else{h+='<p>FCR ke liye pehle 🌾 Feed use aur ⚖️ Wazan save karo.</p>'}el('fcrList').innerHTML=h}
 function sendWhatsApp(){var chooza=0,biki=0,sale=0,kharcha=0,feedBachi=0,start='';for(var i=0;i<flocks.length;i++){chooza+=Number(flocks[i].chooza||0);if(Number(flocks[i].chooza||0)>0&&flocks[i].date&&(!start||flocks[i].date<start)){start=flocks[i].date}}for(var i=0;i<sales.length;i++){biki+=Number(sales[i].num||0);sale+=Number(sales[i].rupee||0)}for(var i=0;i<expenses.length;i++){kharcha+=Number(expenses[i].rupee||0)}for(var i=0;i<feeds.length;i++){feedBachi+=Number(feeds[i].ayi||0)-Number(feeds[i].use||0)}var mari=totalMari();var din=0;if(start){var d1=new Date(start);var d2=new Date();d1.setHours(0,0,0,0);d2.setHours(0,0,0,0);din=Math.floor((d2-d1)/86400000)+1}var naam=localStorage.getItem('farmName')||'Poultry Farm';var msg='🐔 '+naam+'\n🐣 Aj Umar: '+din+' Din\nKul Chooza: '+chooza+'\nKul Mari: '+mari+'\nKul Biki: '+biki+'\nBachi hui Murgi: '+(chooza-mari-biki)+'\n🌾 Bachi Feed: '+feedBachi+' bori\nTotal Sale: '+sale+' Rupay\nTotal Kharcha: '+kharcha+' Rupay\n📊 Munafa: '+(sale-kharcha)+' Rupay';window.open('https://wa.me/?text='+encodeURIComponent(msg))}
 </script></head><body>
-<div id="loginBox" class="box"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button onclick="doLogin()">Login</button></div>
+<div id="loginBox" class="box head"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button class="gold" onclick="doLogin()">🔐 Login</button></div>
 <div id="mainApp" style="display:none">
-<div class="box"><h2 id="farmTitle">🐔 Poultry Farm</h2>
+<div class="box head"><h2 id="farmTitle">🐔 Poultry Farm</h2>
 <input id="farmNameInput" placeholder="Batch / Farm ka naam likho">
-<button onclick="saveName()">✏️ Naam Save Karo</button>
-<button onclick="sendWhatsApp()">📤 WhatsApp par Backup Bhejo</button>
+<button class="gold" onclick="saveName()">✏️ Naam Save Karo</button>
+<button onclick="sendWhatsApp()">📤 WhatsApp par Backup Bhejo</button></div>
+<div class="box"><div class="grid">
 <button onclick="showBox('recordForm')">➕ Naya Record</button>
-<button onclick="showBox('report')">📋 Report / Purana Record</button>
-<button onclick="showBox('vaccineForm')">💉 Vaccine</button>
-<button onclick="showBox('waterForm')">💧 Pani</button>
-<button onclick="showBox('weightForm')">⚖️ Wazan</button>
-<button onclick="showBox('expenseForm')">💰 Roz ka kharcha</button>
-<button onclick="showBox('feedForm')">🌾 Feed ka stock</button>
-<button onclick="showBox('saleForm')">🐔 Murgi bechna</button>
-<button onclick="showBox('profitForm')">📊 Munafa hisaab</button>
-<button onclick="showBox('flockForm')">🐣 Chooza hisaab</button>
-<button onclick="showBox('mortalityForm')">☠️ Roz ki mortality</button>
-<button onclick="showBox('fcrForm')">🌾 FCR hisaab</button></div>
+<button class="blue" onclick="showBox('report')">📋 Report</button>
+<button class="purple" onclick="showBox('vaccineForm')">💉 Vaccine</button>
+<button class="blue" onclick="showBox('waterForm')">💧 Pani</button>
+<button class="dark" onclick="showBox('weightForm')">⚖️ Wazan</button>
+<button class="orange" onclick="showBox('expenseForm')">💰 Roz ka kharcha</button>
+<button class="brown" onclick="showBox('feedForm')">🌾 Feed ka stock</button>
+<button class="pink" onclick="showBox('saleForm')">🐔 Murgi bechna</button>
+<button class="teal" onclick="showBox('profitForm')">📊 Munafa hisaab</button>
+<button class="gold" onclick="showBox('flockForm')">🐣 Chooza hisaab</button>
+<button class="red" onclick="showBox('mortalityForm')">☠️ Roz ki mortality</button>
+<button class="brown" onclick="showBox('fcrForm')">🌾 FCR hisaab</button>
+</div></div>
 <div id="recordForm" class="box" style="display:none"><h3>Naya Record</h3><input id="rdate" type="date"><input id="rname" placeholder="Naam / Note likho"><input id="rfeed" type="number" placeholder="Feed kitni?"><input id="rdeath" type="number" placeholder="Mortality kitni?"><button onclick="saveRecord()">Save Karo</button></div>
-<div id="report" class="box" style="display:none"><h3>Report / Purana Record</h3><p>🔍 Date se dhundo:</p><input id="searchDate" type="date"><button onclick="drawRecords()">🔍 Dhundo</button><button onclick="clearSearch()">Saara Record Dikhao</button><div id="recordList"></div></div>
+<div id="report" class="box" style="display:none"><h3>Report / Purana Record</h3><p>🔍 Date se dhundo:</p><input id="searchDate" type="date"><button onclick="drawRecords()">🔍 Dhundo</button><button class="dark" onclick="clearSearch()">Saara Record Dikhao</button><div id="recordList"></div></div>
 <div id="vaccineForm" class="box" style="display:none"><h3>💉 Vaccine</h3><p>Lagi kab thi?</p><input id="vdate" type="date"><input id="vname" placeholder="Vaccine ka naam likho"><p>Agli vaccine kab hai?</p><input id="vnext" type="date"><button onclick="saveVaccine()">Vaccine Save Karo</button><h3>Purani Vaccine</h3><div id="vaccineList"></div></div>
 <div id="waterForm" class="box" style="display:none"><h3>💧 Pani</h3><input id="wdate" type="date"><input id="wliter" type="number" placeholder="Pani kitne Liter piya?"><button onclick="saveWater()">Pani Save Karo</button><h3>Purana Pani Record</h3><div id="waterList"></div></div>
 <div id="weightForm" class="box" style="display:none"><h3>⚖️ Wazan</h3><input id="wgdate" type="date"><input id="wgram" type="number" placeholder="Wazan kitne Gram hai?"><button onclick="saveWeight()">Wazan Save Karo</button><h3>Purana Wazan Record</h3><div id="weightList"></div></div>
