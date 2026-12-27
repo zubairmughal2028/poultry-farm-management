@@ -4,179 +4,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poultry Farm</title>
 <style>
-body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
-.card{background:white;padding:15px;margin:10px 0;border-radius:12px;box-shadow:0 2px 5px #ccc}
-button{background:#22c55e;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-size:18px;margin:6px 0}
-.gray{background:#6b7280}.red{background:#ef4444}.blue{background:#2563eb}.orange{background:#f59e0b}
-.del{background:#ef4444;width:auto;padding:7px 12px;font-size:14px;float:right}
-input{width:100%;padding:13px;margin:6px 0;font-size:17px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
-h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
-.row{border-bottom:1px solid #ddd;padding:12px 0;overflow:hidden}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
+.box{background:white;padding:15px;border-radius:10px;margin-bottom:15px}
+input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
+button{background:green;color:white;border:0;border-radius:8px}
+.del{background:red;width:auto;padding:8px 12px}
+.item{border-bottom:1px solid #ddd;padding:10px 0}
 </style>
 </head>
 <body>
 
-<div id="login">
-<h1>🐔 Poultry Farm</h1>
-<div class="card">
-<h2>PIN Likho</h2>
-<input id="pin" type="number" placeholder="1234">
+<div id="login" class="box">
+<h2>🐔 Poultry Farm</h2>
+<input id="pin" type="number" placeholder="PIN likho">
 <button onclick="login()">Login</button>
-</div>
 </div>
 
 <div id="app" style="display:none">
-<h1>🐔 Poultry Farm</h1>
-
-<div id="home">
-<div class="card">Total Birds<div class="big" id="totalBirds">26450</div></div>
-<div class="card">Zinda Birds<div class="big" id="alive">26450</div></div>
-<div class="card">Murda Birds (Total)<div class="big" id="deadTotal">0</div></div>
-<div class="card">Feed (Today)<div class="big" id="feedToday">0 Bori</div></div>
-<div class="card">Medicine Kharcha (Total)<div class="big" id="medTotal">Rs 0</div></div>
-
-<button onclick="show('feed')">🌾 Feed</button>
-<button class="red" onclick="show('dead')">💀 Mortality</button>
-<button onclick="show('med')">💊 Medicine</button>
-<button class="blue" onclick="showReport()">📋 Report / Purana Record</button>
-<button class="orange" onclick="show('setting')">⚙️ Total Birds Badlo</button>
+<div class="box">
+<h2>🐔 Poultry Farm</h2>
+<button onclick="show('recordForm')">➕ Naya Record</button>
+<button onclick="show('report')">📋 Report / Purana Record</button>
+<button onclick="show('vaccineForm')">💉 Vaccine</button>
 </div>
 
-<div id="feed" style="display:none">
-<h2>🌾 Feed</h2>
-<div class="card">
-<input id="feedQty" type="number" placeholder="Kitni Bori?">
-<button onclick="saveFeed()">Save Karo</button>
-<button class="gray" onclick="show('home')">⬅ Wapis</button>
-</div>
-</div>
-
-<div id="dead" style="display:none">
-<h2>💀 Mortality</h2>
-<div class="card">
-<input id="deadQty" type="number" placeholder="Kitne Murde?">
-<button class="red" onclick="saveDead()">Save Karo</button>
-<button class="gray" onclick="show('home')">⬅ Wapis</button>
-</div>
+<div id="recordForm" class="box" style="display:none">
+<h3>Naya Record</h3>
+<input id="rdate" type="date">
+<input id="rname" placeholder="Naam / Note likho">
+<input id="rfeed" type="number" placeholder="Feed kitni?">
+<input id="rdeath" type="number" placeholder="Mortality kitni?">
+<button onclick="saveRecord()">Save Karo</button>
 </div>
 
-<div id="med" style="display:none">
-<h2>💊 Medicine</h2>
-<div class="card">
-<input id="medName" placeholder="Medicine ka naam">
-<input id="medQty" placeholder="Kitni di? Misal: 100 ml">
-<input id="medCost" type="number" placeholder="Kharcha kitna? Rs">
-<button onclick="saveMed()">Save Karo</button>
-<button class="gray" onclick="show('home')">⬅ Wapis</button>
-</div>
+<div id="report" class="box" style="display:none">
+<h3>Report / Purana Record</h3>
+<div id="recordList"></div>
 </div>
 
-<div id="setting" style="display:none">
-<h2>⚙️ Total Birds</h2>
-<div class="card">
-<input id="birdsInput" type="number" placeholder="Total Birds likho">
-<button class="orange" onclick="saveBirds()">Save Karo</button>
-<button class="gray" onclick="show('home')">⬅ Wapis</button>
+<div id="vaccineForm" class="box" style="display:none">
+<h3>💉 Vaccine</h3>
+<input id="vdate" type="date">
+<input id="vname" placeholder="Vaccine ka naam likho">
+<input id="vnext" type="date">
+<p>Upar wali tareekh = Agli vaccine kab hai</p>
+<button onclick="saveVaccine()">Vaccine Save Karo</button>
+<h3>Purani Vaccine</h3>
+<div id="vaccineList"></div>
 </div>
-</div>
-
-<div id="report" style="display:none">
-<h2>📋 Report</h2>
-<div class="card" id="reportList"></div>
-<button class="gray" onclick="show('home')">⬅ Wapis</button>
-</div>
-
 </div>
 
 <script>
-let feedList=JSON.parse(localStorage.getItem('feedList')||'[]');
-let deadList=JSON.parse(localStorage.getItem('deadList')||'[]');
-let meds=JSON.parse(localStorage.getItem('meds')||'[]');
-let totalBirds=+localStorage.getItem('totalBirds')||26450;
-let today=new Date().toLocaleDateString();
-
-function medCost(x){return +(x.cost||x.amount||x.kharcha||x.price||x.rs||0)}
-function medDate(x){return x.date||x.day||x.tareekh||''}
+let records=JSON.parse(localStorage.getItem('records')||'[]');
+let vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]');
 
 function login(){
  if(document.getElementById('pin').value=='1234'){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
-  update();
- }else alert('PIN ghalat hai');
+  show('report');
+ }else{alert('PIN galat hai');}
 }
 function show(id){
- ['home','feed','dead','med','report','setting'].forEach(x=>document.getElementById(x).style.display='none');
+ ['recordForm','report','vaccineForm'].forEach(x=>document.getElementById(x).style.display='none');
  document.getElementById(id).style.display='block';
- if(id=='setting')document.getElementById('birdsInput').value=totalBirds;
- update();
+ drawRecords(); drawVaccines();
 }
-function saveBirds(){
- let q=+document.getElementById('birdsInput').value;
- if(!q)return alert('Number likho');
- totalBirds=q;localStorage.setItem('totalBirds',q);
- alert('Save ho gaya');show('home');
+function saveRecord(){
+ records.push({date:rdate.value,name:rname.value,feed:rfeed.value,death:rdeath.value});
+ localStorage.setItem('records',JSON.stringify(records));
+ alert('Save ho gaya'); show('report');
 }
-function saveFeed(){
- let q=+document.getElementById('feedQty').value;
- if(!q)return alert('Bori likho');
- feedList.push({date:today,qty:q});
- localStorage.setItem('feedList',JSON.stringify(feedList));
- alert('Save ho gaya');show('home');
+function delRecord(i){
+ if(confirm('Delete karna hai?')){
+  records.splice(i,1);
+  localStorage.setItem('records',JSON.stringify(records));
+  drawRecords();
+ }
 }
-function saveDead(){
- let q=+document.getElementById('deadQty').value;
- if(!q)return alert('Number likho');
- deadList.push({date:today,qty:q});
- localStorage.setItem('deadList',JSON.stringify(deadList));
- alert('Save ho gaya');show('home');
+function drawRecords(){
+ recordList.innerHTML=records.length?records.map((r,i)=>
+ `<div class="item"><b>${r.name||'Record'}</b><br>${r.date}<br>Feed: ${r.feed||0} | Mortality: ${r.death||0}<br><button class="del" onclick="delRecord(${i})">Delete</button></div>`
+ ).join(''):'Koi record nahi';
 }
-function saveMed(){
- let name=document.getElementById('medName').value;
- let qty=document.getElementById('medQty').value;
- let cost=+document.getElementById('medCost').value;
- if(!name||!cost)return alert('Naam aur kharcha likho');
- meds.push({date:today,name:name,qty:qty,cost:cost});
- localStorage.setItem('meds',JSON.stringify(meds));
- alert('Save ho gaya');show('home');
+function saveVaccine(){
+ if(!vname.value){alert('Vaccine ka naam likho');return;}
+ vaccines.push({date:vdate.value,name:vname.value,next:vnext.value});
+ localStorage.setItem('vaccines',JSON.stringify(vaccines));
+ alert('Vaccine save ho gayi'); drawVaccines();
 }
-function delFeed(i){
- if(!confirm('Delete kar dun?'))return;
- feedList.splice(i,1);
- localStorage.setItem('feedList',JSON.stringify(feedList));
- showReport();
+function delVaccine(i){
+ if(confirm('Delete karna hai?')){
+  vaccines.splice(i,1);
+  localStorage.setItem('vaccines',JSON.stringify(vaccines));
+  drawVaccines();
+ }
 }
-function delDead(i){
- if(!confirm('Delete kar dun?'))return;
- deadList.splice(i,1);
- localStorage.setItem('deadList',JSON.stringify(deadList));
- showReport();
-}
-function delMed(i){
- if(!confirm('Delete kar dun?'))return;
- meds.splice(i,1);
- localStorage.setItem('meds',JSON.stringify(meds));
- showReport();
-}
-function update(){
- let dead=deadList.reduce((a,b)=>a+(+b.qty||0),0);
- let feed=feedList.filter(x=>x.date==today).reduce((a,b)=>a+(+b.qty||0),0);
- let med=meds.reduce((a,b)=>a+medCost(b),0);
- document.getElementById('totalBirds').innerText=totalBirds;
- document.getElementById('deadTotal').innerText=dead;
- document.getElementById('alive').innerText=totalBirds-dead;
- document.getElementById('feedToday').innerText=feed+' Bori';
- document.getElementById('medTotal').innerText='Rs '+med;
-}
-function showReport(){
- show('report');
- let html='<h3>🌾 Feed</h3>';
- html+=feedList.length?feedList.map((x,i)=>`<div class="row"><button class="del" onclick="delFeed(${i})">Delete</button>${x.date||''} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
- html+='<h3>💀 Mortality</h3>';
- html+=deadList.length?deadList.map((x,i)=>`<div class="row"><button class="del" onclick="delDead(${i})">Delete</button>${x.date||''} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
- html+='<h3>💊 Medicine</h3>';
- html+=meds.length?meds.map((x,i)=>`<div class="row"><button class="del" onclick="delMed(${i})">Delete</button>${medDate(x)} - ${x.name||''} ${x.qty||''} - Rs ${medCost(x)}</div>`).join(''):'Koi record nahi';
- document.getElementById('reportList').innerHTML=html;
+function drawVaccines(){
+ vaccineList.innerHTML=vaccines.length?vaccines.map((v,i)=>
+ `<div class="item"><b>💉 ${v.name}</b><br>Lagi: ${v.date}<br>Agli: ${v.next}<br><button class="del" onclick="delVaccine(${i})">Delete</button></div>`
+ ).join(''):'Koi vaccine nahi';
 }
 </script>
 </body>
