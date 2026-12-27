@@ -7,7 +7,7 @@
 body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
 .card{background:white;padding:15px;margin:10px 0;border-radius:12px;box-shadow:0 2px 5px #ccc}
 button{background:#22c55e;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-size:18px;margin:6px 0}
-.gray{background:#6b7280}.red{background:#ef4444}.blue{background:#2563eb}
+.gray{background:#6b7280}.red{background:#ef4444}.blue{background:#2563eb}.orange{background:#f59e0b}
 input{width:100%;padding:13px;margin:6px 0;font-size:17px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
 h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
 .row{border-bottom:1px solid #ddd;padding:10px 0}
@@ -28,8 +28,8 @@ h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
 <h1>🐔 Poultry Farm</h1>
 
 <div id="home">
-<div class="card">Total Birds<div class="big" id="totalBirds">10000</div></div>
-<div class="card">Zinda Birds<div class="big" id="alive">10000</div></div>
+<div class="card">Total Birds<div class="big" id="totalBirds">26450</div></div>
+<div class="card">Zinda Birds<div class="big" id="alive">26450</div></div>
 <div class="card">Murda Birds (Total)<div class="big" id="deadTotal">0</div></div>
 <div class="card">Feed (Today)<div class="big" id="feedToday">0 Bori</div></div>
 <div class="card">Medicine Kharcha (Total)<div class="big" id="medTotal">Rs 0</div></div>
@@ -38,6 +38,7 @@ h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
 <button class="red" onclick="show('dead')">💀 Mortality</button>
 <button onclick="show('med')">💊 Medicine</button>
 <button class="blue" onclick="showReport()">📋 Report / Purana Record</button>
+<button class="orange" onclick="show('setting')">⚙️ Total Birds Badlo</button>
 </div>
 
 <div id="feed" style="display:none">
@@ -69,6 +70,15 @@ h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
 </div>
 </div>
 
+<div id="setting" style="display:none">
+<h2>⚙️ Total Birds</h2>
+<div class="card">
+<input id="birdsInput" type="number" placeholder="Total Birds likho">
+<button class="orange" onclick="saveBirds()">Save Karo</button>
+<button class="gray" onclick="show('home')">⬅ Wapis</button>
+</div>
+</div>
+
 <div id="report" style="display:none">
 <h2>📋 Report</h2>
 <div class="card" id="reportList"></div>
@@ -81,7 +91,11 @@ h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
 let feedList=JSON.parse(localStorage.getItem('feedList')||'[]');
 let deadList=JSON.parse(localStorage.getItem('deadList')||'[]');
 let meds=JSON.parse(localStorage.getItem('meds')||'[]');
+let totalBirds=+localStorage.getItem('totalBirds')||26450;
 let today=new Date().toLocaleDateString();
+
+function medCost(x){return +(x.cost||x.amount||x.kharcha||x.price||x.rs||0)}
+function medDate(x){return x.date||x.day||x.tareekh||''}
 
 function login(){
  if(document.getElementById('pin').value=='1234'){
@@ -91,9 +105,17 @@ function login(){
  }else alert('PIN ghalat hai');
 }
 function show(id){
- ['home','feed','dead','med','report'].forEach(x=>document.getElementById(x).style.display='none');
+ ['home','feed','dead','med','report','setting'].forEach(x=>document.getElementById(x).style.display='none');
  document.getElementById(id).style.display='block';
+ if(id=='setting')document.getElementById('birdsInput').value=totalBirds;
  update();
+}
+function saveBirds(){
+ let q=+document.getElementById('birdsInput').value;
+ if(!q)return alert('Number likho');
+ totalBirds=q;
+ localStorage.setItem('totalBirds',q);
+ alert('Save ho gaya');show('home');
 }
 function saveFeed(){
  let q=+document.getElementById('feedQty').value;
@@ -121,20 +143,21 @@ function saveMed(){
 function update(){
  let dead=deadList.reduce((a,b)=>a+(+b.qty||0),0);
  let feed=feedList.filter(x=>x.date==today).reduce((a,b)=>a+(+b.qty||0),0);
- let med=meds.reduce((a,b)=>a+(+b.cost||0),0);
+ let med=meds.reduce((a,b)=>a+medCost(b),0);
+ document.getElementById('totalBirds').innerText=totalBirds;
  document.getElementById('deadTotal').innerText=dead;
- document.getElementById('alive').innerText=10000-dead;
+ document.getElementById('alive').innerText=totalBirds-dead;
  document.getElementById('feedToday').innerText=feed+' Bori';
  document.getElementById('medTotal').innerText='Rs '+med;
 }
 function showReport(){
  show('report');
  let html='<h3>🌾 Feed</h3>';
- html+=feedList.length?feedList.map(x=>`<div class="row">${x.date} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
+ html+=feedList.length?feedList.map(x=>`<div class="row">${x.date||''} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
  html+='<h3>💀 Mortality</h3>';
- html+=deadList.length?deadList.map(x=>`<div class="row">${x.date} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
+ html+=deadList.length?deadList.map(x=>`<div class="row">${x.date||''} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
  html+='<h3>💊 Medicine</h3>';
- html+=meds.length?meds.map(x=>`<div class="row">${x.date} - ${x.name||''} ${x.qty||''} - Rs ${x.cost||0}</div>`).join(''):'Koi record nahi';
+ html+=meds.length?meds.map(x=>`<div class="row">${medDate(x)} - ${x.name||''} ${x.qty||''} - Rs ${medCost(x)}</div>`).join(''):'Koi record nahi';
  document.getElementById('reportList').innerHTML=html;
 }
 </script>
