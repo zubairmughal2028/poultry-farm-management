@@ -26,6 +26,7 @@ button{background:green;color:white;border:0;border-radius:8px}
 <button onclick="show('recordForm')">➕ Naya Record</button>
 <button onclick="show('report')">📋 Report / Purana Record</button>
 <button onclick="show('vaccineForm')">💉 Vaccine</button>
+<button onclick="show('waterForm')">💧 Pani</button>
 </div>
 
 <div id="recordForm" class="box" style="display:none">
@@ -44,67 +45,19 @@ button{background:green;color:white;border:0;border-radius:8px}
 
 <div id="vaccineForm" class="box" style="display:none">
 <h3>💉 Vaccine</h3>
+<p>Lagi kab thi?</p>
 <input id="vdate" type="date">
 <input id="vname" placeholder="Vaccine ka naam likho">
+<p>Agli vaccine kab hai?</p>
 <input id="vnext" type="date">
-<p>Upar wali tareekh = Agli vaccine kab hai</p>
 <button onclick="saveVaccine()">Vaccine Save Karo</button>
 <h3>Purani Vaccine</h3>
 <div id="vaccineList"></div>
 </div>
-</div>
 
-<script>
-let records=JSON.parse(localStorage.getItem('records')||'[]');
-let vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]');
-
-function login(){
- if(document.getElementById('pin').value=='1234'){
-  document.getElementById('login').style.display='none';
-  document.getElementById('app').style.display='block';
-  show('report');
- }else{alert('PIN galat hai');}
-}
-function show(id){
- ['recordForm','report','vaccineForm'].forEach(x=>document.getElementById(x).style.display='none');
- document.getElementById(id).style.display='block';
- drawRecords(); drawVaccines();
-}
-function saveRecord(){
- records.push({date:rdate.value,name:rname.value,feed:rfeed.value,death:rdeath.value});
- localStorage.setItem('records',JSON.stringify(records));
- alert('Save ho gaya'); show('report');
-}
-function delRecord(i){
- if(confirm('Delete karna hai?')){
-  records.splice(i,1);
-  localStorage.setItem('records',JSON.stringify(records));
-  drawRecords();
- }
-}
-function drawRecords(){
- recordList.innerHTML=records.length?records.map((r,i)=>
- `<div class="item"><b>${r.name||'Record'}</b><br>${r.date}<br>Feed: ${r.feed||0} | Mortality: ${r.death||0}<br><button class="del" onclick="delRecord(${i})">Delete</button></div>`
- ).join(''):'Koi record nahi';
-}
-function saveVaccine(){
- if(!vname.value){alert('Vaccine ka naam likho');return;}
- vaccines.push({date:vdate.value,name:vname.value,next:vnext.value});
- localStorage.setItem('vaccines',JSON.stringify(vaccines));
- alert('Vaccine save ho gayi'); drawVaccines();
-}
-function delVaccine(i){
- if(confirm('Delete karna hai?')){
-  vaccines.splice(i,1);
-  localStorage.setItem('vaccines',JSON.stringify(vaccines));
-  drawVaccines();
- }
-}
-function drawVaccines(){
- vaccineList.innerHTML=vaccines.length?vaccines.map((v,i)=>
- `<div class="item"><b>💉 ${v.name}</b><br>Lagi: ${v.date}<br>Agli: ${v.next}<br><button class="del" onclick="delVaccine(${i})">Delete</button></div>`
- ).join(''):'Koi vaccine nahi';
-}
-</script>
-</body>
-</html>
+<div id="waterForm" class="box" style="display:none">
+<h3>💧 Pani</h3>
+<input id="wdate" type="date">
+<input id="wliter" type="number" placeholder="Pani kitne Liter piya?">
+<button onclick="saveWater()">Pani Save Karo</button>
+<h3>Purana Pani Record
