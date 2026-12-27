@@ -5,7 +5,7 @@
 <script>
 function el(id){return document.getElementById(id)}
 function doLogin(){if(el('pin').value=='1234'){el('loginBox').style.display='none';el('mainApp').style.display='block';showBox('report')}else{alert('PIN galat hai')}}
-function showBox(id){var a=['recordForm','report','vaccineForm','waterForm','weightForm','expenseForm','feedForm','saleForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters();drawWeights();drawExpenses();drawFeeds();drawSales()}
+function showBox(id){var a=['recordForm','report','vaccineForm','waterForm','weightForm','expenseForm','feedForm','saleForm','profitForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters();drawWeights();drawExpenses();drawFeeds();drawSales();drawProfit()}
 var records=[],vaccines=[],waters=[],weights=[],expenses=[],feeds=[],sales=[];
 try{records=JSON.parse(localStorage.getItem('records')||'[]')}catch(e){records=[]}
 try{vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]')}catch(e){vaccines=[]}
@@ -35,6 +35,7 @@ function drawFeeds(){var h='',bachi=0;for(var i=0;i<feeds.length;i++){var f=feed
 function saveSale(){if(!el('snum').value){alert('Kitni murgi biki likho');return}if(!el('srupee').value){alert('Kitne Rupay mile likho');return}sales.push({date:el('sdate').value,num:el('snum').value,rupee:el('srupee').value});localStorage.setItem('sales',JSON.stringify(sales));alert('Sale save ho gayi');drawSales()}
 function delSale(i){if(confirm('Delete karna hai?')){sales.splice(i,1);localStorage.setItem('sales',JSON.stringify(sales));drawSales()}}
 function drawSales(){var h='',total=0,totalNum=0;for(var i=0;i<sales.length;i++){var s=sales[i];total+=Number(s.rupee||0);totalNum+=Number(s.num||0);h+='<div class="item"><b>'+s.num+' Murgi - '+s.rupee+' Rupay</b><br>'+s.date+'<br><button class="del" onclick="delSale('+i+')">Delete</button></div>'}el('saleList').innerHTML=(h||'Koi sale nahi')+'<h3>Total Murgi Biki: '+totalNum+'</h3><h3>Total Sale: '+total+' Rupay</h3>'}
+function drawProfit(){var sale=0,kharcha=0;for(var i=0;i<sales.length;i++){sale+=Number(sales[i].rupee||0)}for(var i=0;i<expenses.length;i++){kharcha+=Number(expenses[i].rupee||0)}var munafa=sale-kharcha;el('profitList').innerHTML='<h3>Total Sale: '+sale+' Rupay</h3><h3>Total Kharcha: '+kharcha+' Rupay</h3><h2>Munafa: '+munafa+' Rupay</h2>'}
 </script></head><body>
 <div id="loginBox" class="box"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button onclick="doLogin()">Login</button></div>
 <div id="mainApp" style="display:none">
@@ -46,7 +47,8 @@ function drawSales(){var h='',total=0,totalNum=0;for(var i=0;i<sales.length;i++)
 <button onclick="showBox('weightForm')">⚖️ Wazan</button>
 <button onclick="showBox('expenseForm')">💰 Roz ka kharcha</button>
 <button onclick="showBox('feedForm')">🌾 Feed ka stock</button>
-<button onclick="showBox('saleForm')">🐔 Murgi bechna</button></div>
+<button onclick="showBox('saleForm')">🐔 Murgi bechna</button>
+<button onclick="showBox('profitForm')">📊 Munafa hisaab</button></div>
 <div id="recordForm" class="box" style="display:none"><h3>Naya Record</h3><input id="rdate" type="date"><input id="rname" placeholder="Naam / Note likho"><input id="rfeed" type="number" placeholder="Feed kitni?"><input id="rdeath" type="number" placeholder="Mortality kitni?"><button onclick="saveRecord()">Save Karo</button></div>
 <div id="report" class="box" style="display:none"><h3>Report / Purana Record</h3><div id="recordList"></div></div>
 <div id="vaccineForm" class="box" style="display:none"><h3>💉 Vaccine</h3><p>Lagi kab thi?</p><input id="vdate" type="date"><input id="vname" placeholder="Vaccine ka naam likho"><p>Agli vaccine kab hai?</p><input id="vnext" type="date"><button onclick="saveVaccine()">Vaccine Save Karo</button><h3>Purani Vaccine</h3><div id="vaccineList"></div></div>
@@ -55,4 +57,5 @@ function drawSales(){var h='',total=0,totalNum=0;for(var i=0;i<sales.length;i++)
 <div id="expenseForm" class="box" style="display:none"><h3>💰 Roz ka kharcha</h3><input id="edate" type="date"><input id="ename" placeholder="Kharcha kis cheez ka hai?"><input id="erupee" type="number" placeholder="Kitne Rupay lage?"><button onclick="saveExpense()">Kharcha Save Karo</button><h3>Purana Kharcha</h3><div id="expenseList"></div></div>
 <div id="feedForm" class="box" style="display:none"><h3>🌾 Feed ka stock</h3><input id="fdate" type="date"><input id="fayi" type="number" placeholder="Feed kitni ayi? (bori)"><input id="fuse" type="number" placeholder="Feed kitni use hui? (bori)"><button onclick="saveFeed()">Feed Save Karo</button><h3>Purana Feed Record</h3><div id="feedList"></div></div>
 <div id="saleForm" class="box" style="display:none"><h3>🐔 Murgi bechna</h3><input id="sdate" type="date"><input id="snum" type="number" placeholder="Kitni murgi biki?"><input id="srupee" type="number" placeholder="Total kitne Rupay mile?"><button onclick="saveSale()">Sale Save Karo</button><h3>Purani Sale</h3><div id="saleList"></div></div>
+<div id="profitForm" class="box" style="display:none"><h3>📊 Munafa hisaab</h3><div id="profitList"></div></div>
 </div></body></html>
