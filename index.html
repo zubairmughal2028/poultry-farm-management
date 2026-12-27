@@ -1,63 +1,26 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poultry Farm</title>
-<style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
-.box{background:white;padding:15px;border-radius:10px;margin-bottom:15px}
-input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
-button{background:green;color:white;border:0;border-radius:8px}
-.del{background:red;width:auto;padding:8px 12px}
-.item{border-bottom:1px solid #ddd;padding:10px 0}
-</style>
-</head>
-<body>
-
-<div id="login" class="box">
-<h2>🐔 Poultry Farm</h2>
-<input id="pin" type="number" placeholder="PIN likho">
-<button onclick="login()">Login</button>
-</div>
-
+<style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}button{background:green;color:#fff;border:0;border-radius:8px}.del{background:red;width:auto;padding:8px 12px}.item{border-bottom:1px solid #ddd;padding:10px 0}</style>
+</head><body>
+<div id="loginBox" class="box"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button onclick="doLogin()">Login</button></div>
 <div id="app" style="display:none">
-<div class="box">
-<h2>🐔 Poultry Farm</h2>
+<div class="box"><h2>🐔 Poultry Farm</h2>
 <button onclick="show('recordForm')">➕ Naya Record</button>
 <button onclick="show('report')">📋 Report / Purana Record</button>
 <button onclick="show('vaccineForm')">💉 Vaccine</button>
-<button onclick="show('waterForm')">💧 Pani</button>
+<button onclick="show('waterForm')">💧 Pani</button></div>
+<div id="recordForm" class="box" style="display:none"><h3>Naya Record</h3><input id="rdate" type="date"><input id="rname" placeholder="Naam / Note likho"><input id="rfeed" type="number" placeholder="Feed kitni?"><input id="rdeath" type="number" placeholder="Mortality kitni?"><button onclick="saveRecord()">Save Karo</button></div>
+<div id="report" class="box" style="display:none"><h3>Report / Purana Record</h3><div id="recordList"></div></div>
+<div id="vaccineForm" class="box" style="display:none"><h3>💉 Vaccine</h3><p>Lagi kab thi?</p><input id="vdate" type="date"><input id="vname" placeholder="Vaccine ka naam likho"><p>Agli vaccine kab hai?</p><input id="vnext" type="date"><button onclick="saveVaccine()">Vaccine Save Karo</button><h3>Purani Vaccine</h3><div id="vaccineList"></div></div>
+<div id="waterForm" class="box" style="display:none"><h3>💧 Pani</h3><input id="wdate" type="date"><input id="wliter" type="number" placeholder="Pani kitne Liter piya?"><button onclick="saveWater()">Pani Save Karo</button><h3>Purana Pani Record</h3><div id="waterList"></div></div>
 </div>
-
-<div id="recordForm" class="box" style="display:none">
-<h3>Naya Record</h3>
-<input id="rdate" type="date">
-<input id="rname" placeholder="Naam / Note likho">
-<input id="rfeed" type="number" placeholder="Feed kitni?">
-<input id="rdeath" type="number" placeholder="Mortality kitni?">
-<button onclick="saveRecord()">Save Karo</button>
-</div>
-
-<div id="report" class="box" style="display:none">
-<h3>Report / Purana Record</h3>
-<div id="recordList"></div>
-</div>
-
-<div id="vaccineForm" class="box" style="display:none">
-<h3>💉 Vaccine</h3>
-<p>Lagi kab thi?</p>
-<input id="vdate" type="date">
-<input id="vname" placeholder="Vaccine ka naam likho">
-<p>Agli vaccine kab hai?</p>
-<input id="vnext" type="date">
-<button onclick="saveVaccine()">Vaccine Save Karo</button>
-<h3>Purani Vaccine</h3>
-<div id="vaccineList"></div>
-</div>
-
-<div id="waterForm" class="box" style="display:none">
-<h3>💧 Pani</h3>
-<input id="wdate" type="date">
-<input id="wliter" type="number" placeholder="Pani kitne Liter piya?">
-<button onclick="saveWater()">Pani Save Karo</button>
-<h3>Purana Pani Record
+<script>
+let records=JSON.parse(localStorage.getItem('records')||'[]'),vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]'),waters=JSON.parse(localStorage.getItem('waters')||'[]');
+function doLogin(){if(pin.value=='1234'){loginBox.style.display='none';app.style.display='block';show('report')}else alert('PIN galat hai')}
+function show(id){['recordForm','report','vaccineForm','waterForm'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';drawRecords();drawVaccines();drawWaters()}
+function saveRecord(){records.push({date:rdate.value,name:rname.value,feed:rfeed.value,death:rdeath.value});localStorage.setItem('records',JSON.stringify(records));alert('Save ho gaya');show('report')}
+function delRecord(i){if(confirm('Delete karna hai?')){records.splice(i,1);localStorage.setItem('records',JSON.stringify(records));drawRecords()}}
+function drawRecords(){recordList.innerHTML=records.length?records.map((r,i)=>`<div class="item"><b>${r.name||'Record'}</b><br>${r.date}<br>Feed: ${r.feed||0} | Mortality: ${r.death||0}<br><button class="del" onclick="delRecord(${i})">Delete</button></div>`).join(''):'Koi record nahi'}
+function saveVaccine(){if(!vname.value)return alert('Vaccine ka naam likho');vaccines.push({date:vdate.value,name:vname.value,next:vnext.value});localStorage.setItem('vaccines',JSON.stringify(vaccines));alert('Vaccine save ho gayi');drawVaccines()}
+function delVaccine
