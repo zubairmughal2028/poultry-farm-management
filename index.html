@@ -4,87 +4,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poultry Farm</title>
 <style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px;text-align:center}
-.box{background:white;padding:20px;border-radius:15px;max-width:450px;margin:auto;box-shadow:0 2px 10px #ccc}
-h1{color:green} input,select{width:90%;padding:15px;font-size:18px;margin:10px 0;border:1px solid #ccc;border-radius:10px}
-button{width:95%;padding:16px;font-size:18px;margin:8px 0;border:0;border-radius:10px;background:green;color:white}
-.gray{background:#555}.card{background:#e8f5e9;padding:15px;border-radius:10px;margin:10px 0;font-size:18px}
-.entry{background:#fff3e0;padding:12px;border-radius:10px;margin:8px 0;text-align:left}
+body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
+.card{background:white;padding:15px;margin:10px 0;border-radius:12px;box-shadow:0 2px 5px #ccc}
+button{background:#22c55e;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-size:18px;margin:6px 0}
+.gray{background:#6b7280}.red{background:#ef4444}.blue{background:#2563eb}
+input{width:100%;padding:13px;margin:6px 0;font-size:17px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
+.row{border-bottom:1px solid #ddd;padding:10px 0}
 </style>
 </head>
 <body>
-<div class="box" id="login">
-<h1>🐔 Poultry Farm</h1><p>PIN likho</p>
+
+<div id="login">
+<h1>🐔 Poultry Farm</h1>
+<div class="card">
+<h2>PIN Likho</h2>
 <input id="pin" type="number" placeholder="1234">
-<button onclick="login()">Login Karo</button>
+<button onclick="login()">Login</button>
 </div>
-<div class="box" id="home" style="display:none">
-<h1>🐔 Dashboard</h1>
-<div class="card">Total Birds<br><b>26,450</b></div>
-<div class="card">Dead Today<br><b id="deadToday">0</b></div>
-<div class="card">Remaining Birds<br><b id="remain">26,450</b></div>
-<div class="card">Feed Today (Bori)<br><b id="feedToday">0</b></div>
-<div class="card">Medicine Kharcha (Total)<br><b id="medTotal">Rs 0</b></div>
-<button onclick="show('mort')">☠️ Daily Mortality</button>
-<button onclick="show('feed')">🌽 Feed</button>
+</div>
+
+<div id="app" style="display:none">
+<h1>🐔 Poultry Farm</h1>
+
+<div id="home">
+<div class="card">Total Birds<div class="big" id="totalBirds">10000</div></div>
+<div class="card">Zinda Birds<div class="big" id="alive">10000</div></div>
+<div class="card">Murda Birds (Total)<div class="big" id="deadTotal">0</div></div>
+<div class="card">Feed (Today)<div class="big" id="feedToday">0 Bori</div></div>
+<div class="card">Medicine Kharcha (Total)<div class="big" id="medTotal">Rs 0</div></div>
+
+<button onclick="show('feed')">🌾 Feed</button>
+<button class="red" onclick="show('dead')">💀 Mortality</button>
 <button onclick="show('med')">💊 Medicine</button>
+<button class="blue" onclick="showReport()">📋 Report / Purana Record</button>
 </div>
-<div class="box" id="mort" style="display:none">
-<h1>☠️ Daily Mortality</h1>
-<input id="dead" type="number" placeholder="Kitni murgi mari?">
-<select id="reason"><option>Bimari</option><option>Garmi</option><option>Sardi</option><option>Pata Nahi</option></select>
-<button onclick="saveDead()">Save Karo</button>
-<div id="deadList"></div>
-<button class="gray" onclick="show('home')">Wapas Jao</button>
-</div>
-<div class="box" id="feed" style="display:none">
-<h1>🌽 Feed</h1>
-<input id="bags" type="number" placeholder="Kitni bori di? Misal: 10">
-<input id="company" type="text" placeholder="Company ka naam">
-<select id="feedType"><option>Starter</option><option>Grower</option><option>Finisher</option></select>
+
+<div id="feed" style="display:none">
+<h2>🌾 Feed</h2>
+<div class="card">
+<input id="feedQty" type="number" placeholder="Kitni Bori?">
 <button onclick="saveFeed()">Save Karo</button>
-<div class="card">Total Feed (Sab Bori)<br><b id="totalFeed">0</b></div>
-<div id="feedList"></div>
-<button class="gray" onclick="show('home')">Wapas Jao</button>
+<button class="gray" onclick="show('home')">⬅ Wapis</button>
 </div>
-<div class="box" id="med" style="display:none">
-<h1>💊 Medicine</h1>
-<input id="medName" type="text" placeholder="Medicine ka naam">
-<input id="medQty" type="text" placeholder="Kitni di? Misal: 100 ml">
-<input id="medPrice" type="number" placeholder="Kharcha kitna? Misal: 500">
+</div>
+
+<div id="dead" style="display:none">
+<h2>💀 Mortality</h2>
+<div class="card">
+<input id="deadQty" type="number" placeholder="Kitne Murde?">
+<button class="red" onclick="saveDead()">Save Karo</button>
+<button class="gray" onclick="show('home')">⬅ Wapis</button>
+</div>
+</div>
+
+<div id="med" style="display:none">
+<h2>💊 Medicine</h2>
+<div class="card">
+<input id="medName" placeholder="Medicine ka naam">
+<input id="medQty" placeholder="Kitni di? Misal: 100 ml">
+<input id="medCost" type="number" placeholder="Kharcha kitna? Rs">
 <button onclick="saveMed()">Save Karo</button>
-<div class="card">Total Medicine Kharcha<br><b id="medTotal2">Rs 0</b></div>
-<div id="medList"></div>
-<button class="gray" onclick="show('home')">Wapas Jao</button>
+<button class="gray" onclick="show('home')">⬅ Wapis</button>
 </div>
+</div>
+
+<div id="report" style="display:none">
+<h2>📋 Report</h2>
+<div class="card" id="reportList"></div>
+<button class="gray" onclick="show('home')">⬅ Wapis</button>
+</div>
+
+</div>
+
 <script>
-let total=26450;
-let deads=JSON.parse(localStorage.getItem('deads')||'[]');
-let feeds=JSON.parse(localStorage.getItem('feeds')||'[]');
+let feedList=JSON.parse(localStorage.getItem('feedList')||'[]');
+let deadList=JSON.parse(localStorage.getItem('deadList')||'[]');
 let meds=JSON.parse(localStorage.getItem('meds')||'[]');
-function login(){if(document.getElementById('pin').value=='1234'){show('home')}else{alert('PIN ghalat hai')}}
-function show(id){['login','home','mort','feed','med'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';update()}
-function today(){return new Date().toLocaleDateString()}
-function saveDead(){let n=+document.getElementById('dead').value;if(!n)return alert('Number likho');deads.unshift({n:n,r:document.getElementById('reason').value,d:today()});localStorage.setItem('deads',JSON.stringify(deads));document.getElementById('dead').value='';alert('Save ho gaya');update()}
-function saveFeed(){let n=+document.getElementById('bags').value;if(!n)return alert('Bori likho');feeds.unshift({n:n,c:document.getElementById('company').value||'Feed',t:document.getElementById('feedType').value,d:today()});localStorage.setItem('feeds',JSON.stringify(feeds));document.getElementById('bags').value='';alert('Feed save ho gayi');update()}
-function saveMed(){let name=document.getElementById('medName').value;if(!name)return alert('Medicine ka naam likho');meds.unshift({name:name,q:document.getElementById('medQty').value||'-',p:+document.getElementById('medPrice').value||0,d:today()});localStorage.setItem('meds',JSON.stringify(meds));document.getElementById('medName').value='';document.getElementById('medQty').value='';document.getElementById('medPrice').value='';alert('Medicine save ho gayi');update()}
-function update(){
-let dt=deads.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
-let dall=deads.reduce((a,b)=>a+b.n,0);
-let ft=feeds.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
-let fall=feeds.reduce((a,b)=>a+b.n,0);
-let mall=meds.reduce((a,b)=>a+b.p,0);
-document.getElementById('deadToday').innerText=dt;
-document.getElementById('remain').innerText=(total-dall).toLocaleString();
-document.getElementById('feedToday').innerText=ft;
-document.getElementById('totalFeed').innerText=fall;
-document.getElementById('medTotal').innerText='Rs '+mall.toLocaleString();
-document.getElementById('medTotal2').innerText='Rs '+mall.toLocaleString();
-document.getElementById('deadList').innerHTML=deads.map(x=>`<div class="entry">${x.d} - <b>${x.n} murgi</b> - ${x.r}</div>`).join('');
-document.getElementById('feedList').innerHTML=feeds.map(x=>`<div class="entry">${x.d} - <b>${x.n} bori</b> - ${x.c} - ${x.t}</div>`).join('');
-document.getElementById('medList').innerHTML=meds.map(x=>`<div class="entry">${x.d} - <b>${x.name}</b> - ${x.q} - Rs ${x.p}</div>`).join('');
+let today=new Date().toLocaleDateString();
+
+function login(){
+ if(document.getElementById('pin').value=='1234'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  update();
+ }else alert('PIN ghalat hai');
 }
-update();
+function show(id){
+ ['home','feed','dead','med','report'].forEach(x=>document.getElementById(x).style.display='none');
+ document.getElementById(id).style.display='block';
+ update();
+}
+function saveFeed(){
+ let q=+document.getElementById('feedQty').value;
+ if(!q)return alert('Bori likho');
+ feedList.push({date:today,qty:q});
+ localStorage.setItem('feedList',JSON.stringify(feedList));
+ alert('Save ho gaya');show('home');
+}
+function saveDead(){
+ let q=+document.getElementById('deadQty').value;
+ if(!q)return alert('Number likho');
+ deadList.push({date:today,qty:q});
+ localStorage.setItem('deadList',JSON.stringify(deadList));
+ alert('Save ho gaya');show('home');
+}
+function saveMed(){
+ let name=document.getElementById('medName').value;
+ let qty=document.getElementById('medQty').value;
+ let cost=+document.getElementById('medCost').value;
+ if(!name||!cost)return alert('Naam aur kharcha likho');
+ meds.push({date:today,name:name,qty:qty,cost:cost});
+ localStorage.setItem('meds',JSON.stringify(meds));
+ alert('Save ho gaya');show('home');
+}
+function update(){
+ let dead=deadList.reduce((a,b)=>a+(+b.qty||0),0);
+ let feed=feedList.filter(x=>x.date==today).reduce((a,b)=>a+(+b.qty||0),0);
+ let med=meds.reduce((a,b)=>a+(+b.cost||0),0);
+ document.getElementById('deadTotal').innerText=dead;
+ document.getElementById('alive').innerText=10000-dead;
+ document.getElementById('feedToday').innerText=feed+' Bori';
+ document.getElementById('medTotal').innerText='Rs '+med;
+}
+function showReport(){
+ show('report');
+ let html='<h3>🌾 Feed</h3>';
+ html+=feedList.length?feedList.map(x=>`<div class="row">${x.date} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
+ html+='<h3>💀 Mortality</h3>';
+ html+=deadList.length?deadList.map(x=>`<div class="row">${x.date} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
+ html+='<h3>💊 Medicine</h3>';
+ html+=meds.length?meds.map(x=>`<div class="row">${x.date} - ${x.name||''} ${x.qty||''} - Rs ${x.cost||0}</div>`).join(''):'Koi record nahi';
+ document.getElementById('reportList').innerHTML=html;
+}
 </script>
 </body>
 </html>
