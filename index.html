@@ -1,126 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poultry Farm Management</title>
+<title>Poultry Farm</title>
 <style>
-body{font-family:Arial,sans-serif;background:#e8f5e9;margin:0;padding:16px}
-.card{background:#fff;border-radius:16px;padding:20px;max-width:420px;margin:20px auto;box-shadow:0 2px 10px #0002}
-.logo{font-size:54px;text-align:center}
-h1{color:#1b7a2e;text-align:center;font-size:24px}
-input,select{width:100%;padding:14px;font-size:18px;border:1px solid #bbb;border-radius:10px;box-sizing:border-box;margin:8px 0}
-button{width:100%;padding:15px;font-size:18px;border:0;border-radius:10px;background:#1b9e35;color:#fff;margin:8px 0}
-.red{background:#d32f2f}.grey{background:#eee;color:#222}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#e8f5e9;border-radius:12px;padding:14px;text-align:center}
-.stat b{font-size:22px;color:#1b7a2e;display:block}
-.hidden{display:none}.note{text-align:center;color:#555}
-.row{background:#f5f5f5;border-radius:10px;padding:10px;margin:8px 0}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px;text-align:center}
+.box{background:white;padding:20px;border-radius:15px;max-width:450px;margin:auto;box-shadow:0 2px 10px #ccc}
+h1{color:green} input,select{width:90%;padding:15px;font-size:18px;margin:10px 0;border:1px solid #ccc;border-radius:10px}
+button{width:95%;padding:16px;font-size:18px;margin:8px 0;border:0;border-radius:10px;background:green;color:white}
+.gray{background:#555}.card{background:#e8f5e9;padding:15px;border-radius:10px;margin:10px 0;font-size:18px}
+.entry{background:#fff3e0;padding:12px;border-radius:10px;margin:8px 0;text-align:left}
 </style>
 </head>
 <body>
-<div class="card" id="login">
-<div class="logo">🐔</div>
-<h1>Poultry Farm Management</h1>
-<label>Mobile Number</label>
-<input id="mobile" type="tel" placeholder="03XX-XXXXXXX">
-<button onclick="doLogin()">Login</button>
-<p class="note">No password needed</p>
-<hr>
-<label>4-Digit Code</label>
-<input id="code" type="number" placeholder="1234">
-<button class="grey" onclick="codeLogin()">Login with Code</button>
+<div class="box" id="login">
+<h1>🐔 Poultry Farm</h1><p>PIN likho</p>
+<input id="pin" type="number" placeholder="1234">
+<button onclick="login()">Login Karo</button>
 </div>
-<div class="card hidden" id="approve">
-<h1>Login Request</h1>
-<p class="note" id="who"></p>
-<button onclick="showHome()">Approve</button>
-<button class="red" onclick="location.reload()">Reject</button>
+<div class="box" id="home" style="display:none">
+<h1>🐔 Dashboard</h1>
+<div class="card">Total Birds<br><b>26,450</b></div>
+<div class="card">Dead Today<br><b id="deadToday">0</b></div>
+<div class="card">Remaining Birds<br><b id="remain">26,450</b></div>
+<div class="card">Feed Today (Bori)<br><b id="feedToday">0</b></div>
+<button onclick="show('mort')">☠️ Daily Mortality</button>
+<button onclick="show('feed')">🌽 Feed</button>
+<button class="gray" onclick="alert('Medicine page jald aayega')">💊 Medicine</button>
 </div>
-<div class="card hidden" id="home">
-<h1>🐔 Poultry Farm Management</h1>
-<p class="note"><b>Batch 12 - Day 28 - Shed 1</b></p>
-<div class="grid">
-<div class="stat">Remaining Birds<b id="remaining">26,450</b></div>
-<div class="stat">Dead Today<b id="deadToday">0</b></div>
-<div class="stat">Feed Stock<b>120 Bags</b></div>
-<div class="stat">Total Expenses<b>Rs 52,40,000</b></div>
+<div class="box" id="mort" style="display:none">
+<h1>☠️ Daily Mortality</h1>
+<input id="dead" type="number" placeholder="Kitni murgi mari?">
+<select id="reason"><option>Bimari</option><option>Garmi</option><option>Sardi</option><option>Pata Nahi</option></select>
+<button onclick="saveDead()">Save Karo</button>
+<div id="deadList"></div>
+<button class="gray" onclick="show('home')">Wapas Jao</button>
 </div>
-<div class="grid" style="margin-top:12px">
-<button onclick="openMortality()">Daily Mortality</button><button>Feed</button>
-<button>Medicine</button><button>Vaccine</button>
-<button>Generators</button><button>Expenses</button>
-<button>Sale</button><button>Reports</button>
-</div>
-<button class="grey" onclick="location.reload()">Logout</button>
-</div>
-<div class="card hidden" id="mortality">
-<h1>Daily Mortality</h1>
-<label>Kitni murgi mari?</label>
-<input id="deadCount" type="number" placeholder="Misal: 18">
-<label>Wajah</label>
-<select id="reason">
-<option>Bimari</option>
-<option>Garmi</option>
-<option>Kamzori</option>
-<option>Pata nahi</option>
-</select>
-<button onclick="saveMortality()">Save Karo</button>
-<button class="grey" onclick="showHome()">Wapas Jao</button>
-<h3>Aaj ki entries</h3>
-<div id="list"></div>
+<div class="box" id="feed" style="display:none">
+<h1>🌽 Feed</h1>
+<input id="bags" type="number" placeholder="Kitni bori di? Misal: 10">
+<input id="company" type="text" placeholder="Company ka naam">
+<select id="feedType"><option>Starter</option><option>Grower</option><option>Finisher</option></select>
+<button onclick="saveFeed()">Save Karo</button>
+<div class="card">Total Feed (Sab Bori)<br><b id="totalFeed">0</b></div>
+<div id="feedList"></div>
+<button class="gray" onclick="show('home')">Wapas Jao</button>
 </div>
 <script>
-const users={"03001234567":"Ahmed - Admin - Full Access","03007654321":"Bilal - Worker - Daily Entry Only"};
-let startBirds=26450;
-let entries=JSON.parse(localStorage.getItem("mortality")||"[]");
-function doLogin(){
-const m=document.getElementById("mobile").value.trim();
-if(!users[m]){alert("This number is not allowed. Ask Admin to add your number.");return;}
-document.getElementById("who").innerText=users[m]+"\nMobile: "+m+"\nwants to login";
-document.getElementById("login").classList.add("hidden");
-document.getElementById("approve").classList.remove("hidden");
+let total=26450;
+let deads=JSON.parse(localStorage.getItem('deads')||'[]');
+let feeds=JSON.parse(localStorage.getItem('feeds')||'[]');
+function login(){if(document.getElementById('pin').value=='1234'){show('home')}else{alert('PIN ghalat hai')}}
+function show(id){['login','home','mort','feed'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';update()}
+function today(){return new Date().toLocaleDateString()}
+function saveDead(){let n=+document.getElementById('dead').value;if(!n)return alert('Number likho');deads.unshift({n:n,r:document.getElementById('reason').value,d:today()});localStorage.setItem('deads',JSON.stringify(deads));document.getElementById('dead').value='';alert('Save ho gaya');update()}
+function saveFeed(){let n=+document.getElementById('bags').value;if(!n)return alert('Bori likho');feeds.unshift({n:n,c:document.getElementById('company').value||'Feed',t:document.getElementById('feedType').value,d:today()});localStorage.setItem('feeds',JSON.stringify(feeds));document.getElementById('bags').value='';alert('Feed save ho gayi');update()}
+function update(){
+let dt=deads.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
+let dall=deads.reduce((a,b)=>a+b.n,0);
+let ft=feeds.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
+let fall=feeds.reduce((a,b)=>a+b.n,0);
+document.getElementById('deadToday').innerText=dt;
+document.getElementById('remain').innerText=(total-dall).toLocaleString();
+document.getElementById('feedToday').innerText=ft;
+document.getElementById('totalFeed').innerText=fall;
+document.getElementById('deadList').innerHTML=deads.map(x=>`<div class="entry">${x.d} - <b>${x.n} murgi</b> - ${x.r}</div>`).join('');
+document.getElementById('feedList').innerHTML=feeds.map(x=>`<div class="entry">${x.d} - <b>${x.n} bori</b> - ${x.c} - ${x.t}</div>`).join('');
 }
-function codeLogin(){
-if(document.getElementById("code").value==="1234")showHome();
-else alert("Wrong code");
-}
-function hideAll(){
-["login","approve","home","mortality"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-}
-function showHome(){
-hideAll();
-document.getElementById("home").classList.remove("hidden");
-updateHome();
-}
-function openMortality(){
-hideAll();
-document.getElementById("mortality").classList.remove("hidden");
-showList();
-}
-function saveMortality(){
-let n=parseInt(document.getElementById("deadCount").value);
-if(!n||n<=0){alert("Pehle number likho");return;}
-let r=document.getElementById("reason").value;
-entries.push({n:n,r:r,time:new Date().toLocaleTimeString()});
-localStorage.setItem("mortality",JSON.stringify(entries));
-document.getElementById("deadCount").value="";
-alert("Save ho gaya");
-showList();
-}
-function totalDead(){return entries.reduce((s,e)=>s+e.n,0);}
-function updateHome(){
-document.getElementById("deadToday").innerText=totalDead();
-document.getElementById("remaining").innerText=(startBirds-totalDead()).toLocaleString();
-}
-function showList(){
-let box=document.getElementById("list");
-box.innerHTML=entries.length?"":"<p class='note'>Abhi koi entry nahi</p>";
-entries.forEach(e=>{
-box.innerHTML+="<div class='row'><b>"+e.n+" murgi</b> - "+e.r+"<br><small>"+e.time+"</small></div>";
-});
-}
+update();
 </script>
 </body>
 </html>
