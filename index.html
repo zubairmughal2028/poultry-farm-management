@@ -9,13 +9,14 @@ body{font-family:Arial,sans-serif;background:#e8f5e9;margin:0;padding:16px}
 .card{background:#fff;border-radius:16px;padding:20px;max-width:420px;margin:20px auto;box-shadow:0 2px 10px #0002}
 .logo{font-size:54px;text-align:center}
 h1{color:#1b7a2e;text-align:center;font-size:24px}
-input{width:100%;padding:14px;font-size:18px;border:1px solid #bbb;border-radius:10px;box-sizing:border-box;margin:8px 0}
+input,select{width:100%;padding:14px;font-size:18px;border:1px solid #bbb;border-radius:10px;box-sizing:border-box;margin:8px 0}
 button{width:100%;padding:15px;font-size:18px;border:0;border-radius:10px;background:#1b9e35;color:#fff;margin:8px 0}
 .red{background:#d32f2f}.grey{background:#eee;color:#222}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#e8f5e9;border-radius:12px;padding:14px;text-align:center}
 .stat b{font-size:22px;color:#1b7a2e;display:block}
 .hidden{display:none}.note{text-align:center;color:#555}
+.row{background:#f5f5f5;border-radius:10px;padding:10px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -41,21 +42,39 @@ button{width:100%;padding:15px;font-size:18px;border:0;border-radius:10px;backgr
 <h1>🐔 Poultry Farm Management</h1>
 <p class="note"><b>Batch 12 - Day 28 - Shed 1</b></p>
 <div class="grid">
-<div class="stat">Remaining Birds<b>26,450</b></div>
-<div class="stat">Dead Today<b>18</b></div>
+<div class="stat">Remaining Birds<b id="remaining">26,450</b></div>
+<div class="stat">Dead Today<b id="deadToday">0</b></div>
 <div class="stat">Feed Stock<b>120 Bags</b></div>
 <div class="stat">Total Expenses<b>Rs 52,40,000</b></div>
 </div>
 <div class="grid" style="margin-top:12px">
-<button>Daily Mortality</button><button>Feed</button>
+<button onclick="openMortality()">Daily Mortality</button><button>Feed</button>
 <button>Medicine</button><button>Vaccine</button>
 <button>Generators</button><button>Expenses</button>
 <button>Sale</button><button>Reports</button>
 </div>
 <button class="grey" onclick="location.reload()">Logout</button>
 </div>
+<div class="card hidden" id="mortality">
+<h1>Daily Mortality</h1>
+<label>Kitni murgi mari?</label>
+<input id="deadCount" type="number" placeholder="Misal: 18">
+<label>Wajah</label>
+<select id="reason">
+<option>Bimari</option>
+<option>Garmi</option>
+<option>Kamzori</option>
+<option>Pata nahi</option>
+</select>
+<button onclick="saveMortality()">Save Karo</button>
+<button class="grey" onclick="showHome()">Wapas Jao</button>
+<h3>Aaj ki entries</h3>
+<div id="list"></div>
+</div>
 <script>
 const users={"03001234567":"Ahmed - Admin - Full Access","03007654321":"Bilal - Worker - Daily Entry Only"};
+let startBirds=26450;
+let entries=JSON.parse(localStorage.getItem("mortality")||"[]");
 function doLogin(){
 const m=document.getElementById("mobile").value.trim();
 if(!users[m]){alert("This number is not allowed. Ask Admin to add your number.");return;}
@@ -67,10 +86,40 @@ function codeLogin(){
 if(document.getElementById("code").value==="1234")showHome();
 else alert("Wrong code");
 }
+function hideAll(){
+["login","approve","home","mortality"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
 function showHome(){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("approve").classList.add("hidden");
+hideAll();
 document.getElementById("home").classList.remove("hidden");
+updateHome();
+}
+function openMortality(){
+hideAll();
+document.getElementById("mortality").classList.remove("hidden");
+showList();
+}
+function saveMortality(){
+let n=parseInt(document.getElementById("deadCount").value);
+if(!n||n<=0){alert("Pehle number likho");return;}
+let r=document.getElementById("reason").value;
+entries.push({n:n,r:r,time:new Date().toLocaleTimeString()});
+localStorage.setItem("mortality",JSON.stringify(entries));
+document.getElementById("deadCount").value="";
+alert("Save ho gaya");
+showList();
+}
+function totalDead(){return entries.reduce((s,e)=>s+e.n,0);}
+function updateHome(){
+document.getElementById("deadToday").innerText=totalDead();
+document.getElementById("remaining").innerText=(startBirds-totalDead()).toLocaleString();
+}
+function showList(){
+let box=document.getElementById("list");
+box.innerHTML=entries.length?"":"<p class='note'>Abhi koi entry nahi</p>";
+entries.forEach(e=>{
+box.innerHTML+="<div class='row'><b>"+e.n+" murgi</b> - "+e.r+"<br><small>"+e.time+"</small></div>";
+});
 }
 </script>
 </body>
