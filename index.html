@@ -2,7 +2,24 @@
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poultry Farm</title>
 <style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}button{background:green;color:#fff;border:0;border-radius:8px}.del{background:red;width:auto;padding:8px 12px}.item{border-bottom:1px solid #ddd;padding:10px 0}</style>
-</head><body>
+<script>
+function el(id){return document.getElementById(id)}
+function doLogin(){if(el('pin').value=='1234'){el('loginBox').style.display='none';el('mainApp').style.display='block';showBox('report')}else{alert('PIN galat hai')}}
+function showBox(id){var a=['recordForm','report','vaccineForm','waterForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters()}
+var records=[],vaccines=[],waters=[];
+try{records=JSON.parse(localStorage.getItem('records')||'[]')}catch(e){records=[]}
+try{vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]')}catch(e){vaccines=[]}
+try{waters=JSON.parse(localStorage.getItem('waters')||'[]')}catch(e){waters=[]}
+function saveRecord(){records.push({date:el('rdate').value,name:el('rname').value,feed:el('rfeed').value,death:el('rdeath').value});localStorage.setItem('records',JSON.stringify(records));alert('Save ho gaya');showBox('report')}
+function delRecord(i){if(confirm('Delete karna hai?')){records.splice(i,1);localStorage.setItem('records',JSON.stringify(records));drawRecords()}}
+function drawRecords(){var h='';for(var i=0;i<records.length;i++){var r=records[i];h+='<div class="item"><b>'+(r.name||'Record')+'</b><br>'+r.date+'<br>Feed: '+(r.feed||0)+' | Mortality: '+(r.death||0)+'<br><button class="del" onclick="delRecord('+i+')">Delete</button></div>'}el('recordList').innerHTML=h||'Koi record nahi'}
+function saveVaccine(){if(!el('vname').value){alert('Vaccine ka naam likho');return}vaccines.push({date:el('vdate').value,name:el('vname').value,next:el('vnext').value});localStorage.setItem('vaccines',JSON.stringify(vaccines));alert('Vaccine save ho gayi');drawVaccines()}
+function delVaccine(i){if(confirm('Delete karna hai?')){vaccines.splice(i,1);localStorage.setItem('vaccines',JSON.stringify(vaccines));drawVaccines()}}
+function drawVaccines(){var h='';for(var i=0;i<vaccines.length;i++){var v=vaccines[i];h+='<div class="item"><b>'+v.name+'</b><br>Lagi: '+v.date+'<br>Agli: '+v.next+'<br><button class="del" onclick="delVaccine('+i+')">Delete</button></div>'}el('vaccineList').innerHTML=h||'Koi vaccine nahi'}
+function saveWater(){if(!el('wliter').value){alert('Pani kitne Liter likho');return}waters.push({date:el('wdate').value,liter:el('wliter').value});localStorage.setItem('waters',JSON.stringify(waters));alert('Pani save ho gaya');drawWaters()}
+function delWater(i){if(confirm('Delete karna hai?')){waters.splice(i,1);localStorage.setItem('waters',JSON.stringify(waters));drawWaters()}}
+function drawWaters(){var h='';for(var i=0;i<waters.length;i++){var w=waters[i];h+='<div class="item"><b>'+w.liter+' Liter</b><br>'+w.date+'<br><button class="del" onclick="delWater('+i+')">Delete</button></div>'}el('waterList').innerHTML=h||'Koi pani record nahi'}
+</script></head><body>
 <div id="loginBox" class="box"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button onclick="doLogin()">Login</button></div>
 <div id="mainApp" style="display:none">
 <div class="box"><h2>🐔 Poultry Farm</h2>
@@ -14,17 +31,4 @@
 <div id="report" class="box" style="display:none"><h3>Report / Purana Record</h3><div id="recordList"></div></div>
 <div id="vaccineForm" class="box" style="display:none"><h3>💉 Vaccine</h3><p>Lagi kab thi?</p><input id="vdate" type="date"><input id="vname" placeholder="Vaccine ka naam likho"><p>Agli vaccine kab hai?</p><input id="vnext" type="date"><button onclick="saveVaccine()">Vaccine Save Karo</button><h3>Purani Vaccine</h3><div id="vaccineList"></div></div>
 <div id="waterForm" class="box" style="display:none"><h3>💧 Pani</h3><input id="wdate" type="date"><input id="wliter" type="number" placeholder="Pani kitne Liter piya?"><button onclick="saveWater()">Pani Save Karo</button><h3>Purana Pani Record</h3><div id="waterList"></div></div>
-</div>
-<script>
-var records=JSON.parse(localStorage.getItem('records')||'[]');
-var vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]');
-var waters=JSON.parse(localStorage.getItem('waters')||'[]');
-function el(id){return document.getElementById(id)}
-function doLogin(){if(el('pin').value=='1234'){el('loginBox').style.display='none';el('mainApp').style.display='block';showBox('report')}else{alert('PIN galat hai')}}
-function showBox(id){var a=['recordForm','report','vaccineForm','waterForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters()}
-function saveRecord(){records.push({date:el('rdate').value,name:el('rname').value,feed:el('rfeed').value,death:el('rdeath').value});localStorage.setItem('records',JSON.stringify(records));alert('Save ho gaya');showBox('report')}
-function delRecord(i){if(confirm('Delete karna hai?')){records.splice(i,1);localStorage.setItem('records',JSON.stringify(records));drawRecords()}}
-function drawRecords(){var h='';for(var i=0;i<records.length;i++){var r=records[i];h+='<div class="item"><b>'+(r.name||'Record')+'</b><br>'+r.date+'<br>Feed: '+(r.feed||0)+' | Mortality: '+(r.death||0)+'<br><button class="del" onclick="delRecord('+i+')">Delete</button></div>'}el('recordList').innerHTML=h||'Koi record nahi'}
-function saveVaccine(){if(!el('vname').value){alert('Vaccine ka naam likho');return}vaccines.push({date:el('vdate').value,name:el('vname').value,next:el('vnext').value});localStorage.setItem('vaccines',JSON.stringify(vaccines));alert('Vaccine save ho gayi');drawVaccines()}
-function delVaccine(i){if(confirm('Delete karna hai?')){vaccines.splice(i,1);localStorage.setItem('vaccines',JSON.stringify(vaccines));drawVaccines()}}
-function drawVaccines(){var h='';for(var i=0;i<vaccines.length;i++){var v=vaccines[i];h+='<div class="item"><b>'+v.name+'</b><br>Lagi: '+v
+</div></body></html>
