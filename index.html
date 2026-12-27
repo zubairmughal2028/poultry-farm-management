@@ -24,9 +24,10 @@ button{width:95%;padding:16px;font-size:18px;margin:8px 0;border:0;border-radius
 <div class="card">Dead Today<br><b id="deadToday">0</b></div>
 <div class="card">Remaining Birds<br><b id="remain">26,450</b></div>
 <div class="card">Feed Today (Bori)<br><b id="feedToday">0</b></div>
+<div class="card">Medicine Kharcha (Total)<br><b id="medTotal">Rs 0</b></div>
 <button onclick="show('mort')">☠️ Daily Mortality</button>
 <button onclick="show('feed')">🌽 Feed</button>
-<button class="gray" onclick="alert('Medicine page jald aayega')">💊 Medicine</button>
+<button onclick="show('med')">💊 Medicine</button>
 </div>
 <div class="box" id="mort" style="display:none">
 <h1>☠️ Daily Mortality</h1>
@@ -46,26 +47,42 @@ button{width:95%;padding:16px;font-size:18px;margin:8px 0;border:0;border-radius
 <div id="feedList"></div>
 <button class="gray" onclick="show('home')">Wapas Jao</button>
 </div>
+<div class="box" id="med" style="display:none">
+<h1>💊 Medicine</h1>
+<input id="medName" type="text" placeholder="Medicine ka naam">
+<input id="medQty" type="text" placeholder="Kitni di? Misal: 100 ml">
+<input id="medPrice" type="number" placeholder="Kharcha kitna? Misal: 500">
+<button onclick="saveMed()">Save Karo</button>
+<div class="card">Total Medicine Kharcha<br><b id="medTotal2">Rs 0</b></div>
+<div id="medList"></div>
+<button class="gray" onclick="show('home')">Wapas Jao</button>
+</div>
 <script>
 let total=26450;
 let deads=JSON.parse(localStorage.getItem('deads')||'[]');
 let feeds=JSON.parse(localStorage.getItem('feeds')||'[]');
+let meds=JSON.parse(localStorage.getItem('meds')||'[]');
 function login(){if(document.getElementById('pin').value=='1234'){show('home')}else{alert('PIN ghalat hai')}}
-function show(id){['login','home','mort','feed'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';update()}
+function show(id){['login','home','mort','feed','med'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';update()}
 function today(){return new Date().toLocaleDateString()}
 function saveDead(){let n=+document.getElementById('dead').value;if(!n)return alert('Number likho');deads.unshift({n:n,r:document.getElementById('reason').value,d:today()});localStorage.setItem('deads',JSON.stringify(deads));document.getElementById('dead').value='';alert('Save ho gaya');update()}
 function saveFeed(){let n=+document.getElementById('bags').value;if(!n)return alert('Bori likho');feeds.unshift({n:n,c:document.getElementById('company').value||'Feed',t:document.getElementById('feedType').value,d:today()});localStorage.setItem('feeds',JSON.stringify(feeds));document.getElementById('bags').value='';alert('Feed save ho gayi');update()}
+function saveMed(){let name=document.getElementById('medName').value;if(!name)return alert('Medicine ka naam likho');meds.unshift({name:name,q:document.getElementById('medQty').value||'-',p:+document.getElementById('medPrice').value||0,d:today()});localStorage.setItem('meds',JSON.stringify(meds));document.getElementById('medName').value='';document.getElementById('medQty').value='';document.getElementById('medPrice').value='';alert('Medicine save ho gayi');update()}
 function update(){
 let dt=deads.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
 let dall=deads.reduce((a,b)=>a+b.n,0);
 let ft=feeds.filter(x=>x.d==today()).reduce((a,b)=>a+b.n,0);
 let fall=feeds.reduce((a,b)=>a+b.n,0);
+let mall=meds.reduce((a,b)=>a+b.p,0);
 document.getElementById('deadToday').innerText=dt;
 document.getElementById('remain').innerText=(total-dall).toLocaleString();
 document.getElementById('feedToday').innerText=ft;
 document.getElementById('totalFeed').innerText=fall;
+document.getElementById('medTotal').innerText='Rs '+mall.toLocaleString();
+document.getElementById('medTotal2').innerText='Rs '+mall.toLocaleString();
 document.getElementById('deadList').innerHTML=deads.map(x=>`<div class="entry">${x.d} - <b>${x.n} murgi</b> - ${x.r}</div>`).join('');
 document.getElementById('feedList').innerHTML=feeds.map(x=>`<div class="entry">${x.d} - <b>${x.n} bori</b> - ${x.c} - ${x.t}</div>`).join('');
+document.getElementById('medList').innerHTML=meds.map(x=>`<div class="entry">${x.d} - <b>${x.name}</b> - ${x.q} - Rs ${x.p}</div>`).join('');
 }
 update();
 </script>
