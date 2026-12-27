@@ -4,7 +4,9 @@
 <style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}button{background:green;color:#fff;border:0;border-radius:8px}.del{background:red;width:auto;padding:8px 12px}.item{border-bottom:1px solid #ddd;padding:10px 0}</style>
 <script>
 function el(id){return document.getElementById(id)}
-function doLogin(){if(el('pin').value=='2412'){el('loginBox').style.display='none';el('mainApp').style.display='block';showBox('report')}else{alert('PIN galat hai')}}
+function doLogin(){if(el('pin').value=='2412'){el('loginBox').style.display='none';el('mainApp').style.display='block';loadName();showBox('report')}else{alert('PIN galat hai')}}
+function loadName(){var n=localStorage.getItem('farmName')||'Poultry Farm';el('farmTitle').innerHTML='🐔 '+n;el('farmNameInput').value=n}
+function saveName(){var n=el('farmNameInput').value;if(!n){alert('Naam likho');return}localStorage.setItem('farmName',n);loadName();alert('Naam save ho gaya')}
 function showBox(id){var a=['recordForm','report','vaccineForm','waterForm','weightForm','expenseForm','feedForm','saleForm','profitForm','flockForm'];for(var i=0;i<a.length;i++){el(a[i]).style.display='none'}el(id).style.display='block';drawRecords();drawVaccines();drawWaters();drawWeights();drawExpenses();drawFeeds();drawSales();drawProfit();drawFlocks()}
 var records=[],vaccines=[],waters=[],weights=[],expenses=[],feeds=[],sales=[],flocks=[];
 try{records=JSON.parse(localStorage.getItem('records')||'[]')}catch(e){records=[]}
@@ -43,7 +45,9 @@ function drawFlocks(){var h='',chooza=0,mari=0,biki=0;for(var i=0;i<flocks.lengt
 </script></head><body>
 <div id="loginBox" class="box"><h2>🐔 Poultry Farm</h2><input id="pin" type="number" placeholder="PIN likho"><button onclick="doLogin()">Login</button></div>
 <div id="mainApp" style="display:none">
-<div class="box"><h2>🐔 Poultry Farm</h2>
+<div class="box"><h2 id="farmTitle">🐔 Poultry Farm</h2>
+<input id="farmNameInput" placeholder="Batch / Farm ka naam likho">
+<button onclick="saveName()">✏️ Naam Save Karo</button>
 <button onclick="showBox('recordForm')">➕ Naya Record</button>
 <button onclick="showBox('report')">📋 Report / Purana Record</button>
 <button onclick="showBox('vaccineForm')">💉 Vaccine</button>
