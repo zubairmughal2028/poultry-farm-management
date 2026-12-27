@@ -8,9 +8,10 @@ body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
 .card{background:white;padding:15px;margin:10px 0;border-radius:12px;box-shadow:0 2px 5px #ccc}
 button{background:#22c55e;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-size:18px;margin:6px 0}
 .gray{background:#6b7280}.red{background:#ef4444}.blue{background:#2563eb}.orange{background:#f59e0b}
+.del{background:#ef4444;width:auto;padding:7px 12px;font-size:14px;float:right}
 input{width:100%;padding:13px;margin:6px 0;font-size:17px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
 h1,h2{text-align:center}.big{font-size:24px;font-weight:bold}
-.row{border-bottom:1px solid #ddd;padding:10px 0}
+.row{border-bottom:1px solid #ddd;padding:12px 0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -113,8 +114,7 @@ function show(id){
 function saveBirds(){
  let q=+document.getElementById('birdsInput').value;
  if(!q)return alert('Number likho');
- totalBirds=q;
- localStorage.setItem('totalBirds',q);
+ totalBirds=q;localStorage.setItem('totalBirds',q);
  alert('Save ho gaya');show('home');
 }
 function saveFeed(){
@@ -140,6 +140,24 @@ function saveMed(){
  localStorage.setItem('meds',JSON.stringify(meds));
  alert('Save ho gaya');show('home');
 }
+function delFeed(i){
+ if(!confirm('Delete kar dun?'))return;
+ feedList.splice(i,1);
+ localStorage.setItem('feedList',JSON.stringify(feedList));
+ showReport();
+}
+function delDead(i){
+ if(!confirm('Delete kar dun?'))return;
+ deadList.splice(i,1);
+ localStorage.setItem('deadList',JSON.stringify(deadList));
+ showReport();
+}
+function delMed(i){
+ if(!confirm('Delete kar dun?'))return;
+ meds.splice(i,1);
+ localStorage.setItem('meds',JSON.stringify(meds));
+ showReport();
+}
 function update(){
  let dead=deadList.reduce((a,b)=>a+(+b.qty||0),0);
  let feed=feedList.filter(x=>x.date==today).reduce((a,b)=>a+(+b.qty||0),0);
@@ -153,11 +171,11 @@ function update(){
 function showReport(){
  show('report');
  let html='<h3>🌾 Feed</h3>';
- html+=feedList.length?feedList.map(x=>`<div class="row">${x.date||''} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
+ html+=feedList.length?feedList.map((x,i)=>`<div class="row"><button class="del" onclick="delFeed(${i})">Delete</button>${x.date||''} - ${x.qty} Bori</div>`).join(''):'Koi record nahi';
  html+='<h3>💀 Mortality</h3>';
- html+=deadList.length?deadList.map(x=>`<div class="row">${x.date||''} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
+ html+=deadList.length?deadList.map((x,i)=>`<div class="row"><button class="del" onclick="delDead(${i})">Delete</button>${x.date||''} - ${x.qty} Murde</div>`).join(''):'Koi record nahi';
  html+='<h3>💊 Medicine</h3>';
- html+=meds.length?meds.map(x=>`<div class="row">${medDate(x)} - ${x.name||''} ${x.qty||''} - Rs ${medCost(x)}</div>`).join(''):'Koi record nahi';
+ html+=meds.length?meds.map((x,i)=>`<div class="row"><button class="del" onclick="delMed(${i})">Delete</button>${medDate(x)} - ${x.name||''} ${x.qty||''} - Rs ${medCost(x)}</div>`).join(''):'Koi record nahi';
  document.getElementById('reportList').innerHTML=html;
 }
 </script>
