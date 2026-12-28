@@ -251,3 +251,31 @@ location.reload();
 }).catch(function(e){console.log(e)});
 })();
 </script>
+<script>
+(function(){
+window.doLogin=function(){
+var p=el('pin').value;
+if(p=='2412'){sessionStorage.setItem('mode','admin')}
+else if(p=='1111'){sessionStorage.setItem('mode','viewer')}
+else{alert('Wrong PIN');return}
+el('loginBox').style.display='none';
+el('mainApp').style.display='block';
+loadName();
+showBox('home');
+if(sessionStorage.getItem('mode')=='viewer'){applyViewer()}
+};
+function applyViewer(){
+Storage.prototype.setItem=function(k,v){console.log('Viewer mode')};
+document.querySelectorAll('input').forEach(function(i){
+if(i.id!='searchDate'&&i.id!='repDate'){i.disabled=true}
+});
+document.querySelectorAll('button').forEach(function(b){
+var t=b.innerText||'';
+if(/Save|Delete|New Batch|Reset|Start|Backup/i.test(t)){b.style.display='none'}
+});
+var m=el('menuArea');
+if(m&&m.firstChild){m.firstChild.style.display='none'}
+alert('Viewer Mode: sirf dekh sakte ho, entry nahi ho gi');
+}
+})();
+</script>
