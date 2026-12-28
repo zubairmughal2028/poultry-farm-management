@@ -653,3 +653,30 @@ if(changed){var b=document.getElementById('syncBar');if(!b){b=document.createEle
 start();
 })();
 </script>
+<script>
+window.doLogin=async function(){
+var mob='',pin='';
+document.querySelectorAll('input').forEach(function(i){
+if((i.placeholder||'').toLowerCase().indexOf('mobile')>-1)mob=i.value.replace(/\D/g,'');
+if(i.type=='password')pin=i.value.trim();
+});
+if(!mob||!pin){alert('Mobile number aur PIN likhein');return;}
+var email=mob+'@farm.app',pass=pin+'#Farm2026';
+try{
+await firebase.auth().signInWithEmailAndPassword(email,pass);
+}catch(e){
+var users=[];
+try{users=JSON.parse(localStorage.getItem('appUsers')||'[]');}catch(_){}
+var ok=users.some(function(u){
+var m=String(u.mobile||u.mob||u.phone||'').replace(/\D/g,'');
+return m.slice(-10)==mob.slice(-10)&&String(u.pin||u.password||'')==pin;
+});
+if(!ok){alert('Wrong mobile number or PIN');return;}
+try{await firebase.auth().createUserWithEmailAndPassword(email,pass);}
+catch(e2){alert(e2.message);return;}
+}
+localStorage.setItem('farmLoggedIn','1');
+showBox('home');
+if(typeof loadName=='function')loadName();
+};
+</script>
