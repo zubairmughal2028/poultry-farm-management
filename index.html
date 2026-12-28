@@ -475,3 +475,26 @@ if(saved){localStorage.setItem('appUsers',saved)}
 };
 })();
 </script>
+<script>
+(function(){
+function pushUsers(){
+try{
+var u=JSON.parse(localStorage.getItem('appUsers')||'[]');
+db.collection('app').doc('users').set({list:u});
+}catch(e){}
+}
+try{
+db.collection('app').doc('users').get().then(function(doc){
+if(doc.exists&&doc.data().list&&doc.data().list.length>0){
+localStorage.setItem('appUsers',JSON.stringify(doc.data().list));
+}else{
+pushUsers();
+}
+}).catch(function(e){});
+}catch(e){}
+var oldAdd=window.addUser;
+window.addUser=function(){oldAdd();pushUsers()};
+var oldDel=window.delUser;
+window.delUser=function(i){oldDel(i);pushUsers()};
+})();
+</script>
