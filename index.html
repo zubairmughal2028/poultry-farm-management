@@ -21,7 +21,7 @@ db.collection("test_connection").doc("mobile").set({
   mortality: 1,
   time: new Date().toISOString()
 });
-<script>
+</script><script>
 function el(id){return document.getElementById(id)}
 function doLogin(){if(el('pin').value=='2412'){el('loginBox').style.display='none';el('mainApp').style.display='block';loadName();showBox('home')}else{alert('Wrong PIN')}}
 function loadName(){var n=localStorage.getItem('farmName')||'Poultry Farm';el('farmTitle').innerHTML=n;el('farmNameInput').value=n}
