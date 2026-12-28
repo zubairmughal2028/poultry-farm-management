@@ -665,13 +665,13 @@ var email=mob+'@farm.app',pass=pin+'#Farm2026';
 try{
 await firebase.auth().signInWithEmailAndPassword(email,pass);
 }catch(e){alert('Firebase: '+e.code);
-var users=[];
+if(firebase.auth().currentUser){localStorage.setItem('farmLoggedIn','1');showBox('home');return;}var users=[];
 try{users=JSON.parse(localStorage.getItem('appUsers')||'[]');}catch(_){}
 var ok=users.some(function(u){
 var m=String(u.mobile||u.mob||u.phone||'').replace(/\D/g,'');
 return m.slice(-10)==mob.slice(-10)&&String(u.pin||u.password||'')==pin;
 });
-if(!ok){alert('Wrong mobile number or PIN');return;}
+if(!ok) {alert('Wrong mobile number or PIN');return;}
 try{await firebase.auth().createUserWithEmailAndPassword(email,pass);}
 catch(e2){alert(e2.message);return;}
 }
