@@ -664,7 +664,7 @@ if(!mob||!pin){alert('mob='+mob+' pin ki lambai='+pin.length);return;}
 var email=mob+'@farm.app',pass=pin+'#Farm2026';
 try{
 await firebase.auth().signInWithEmailAndPassword(email,pass);
-}catch(e){
+}catch(e){alert('Firebase: '+e.code);
 var users=[];
 try{users=JSON.parse(localStorage.getItem('appUsers')||'[]');}catch(_){}
 var ok=users.some(function(u){
