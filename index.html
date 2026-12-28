@@ -658,7 +658,7 @@ window.doLogin=async function(){
 var mob='',pin='';
 document.querySelectorAll('input').forEach(function(i){
 if(!mob&&i.type!='password'&&i.value.replace(/\D/g,'').length>=10)mob=i.value.replace(/\D/g,'');
-var pin=document.getElementById('pin').value.trim();
+pin=document.getElementById('pin').value.trim();
 });
 if(!mob||!pin){alert('mob='+mob+' pin ki lambai='+pin.length);return;}
 var email=mob+'@farm.app',pass=pin+'#Farm2026';
