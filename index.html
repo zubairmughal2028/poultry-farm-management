@@ -536,3 +536,30 @@ document.head.appendChild(s);
 startAuth();
 })();
 </script>
+<style>
+html,body{overscroll-behavior-y:none}
+</style>
+<script>
+(function(){
+function setupToggle(){
+var btn=null;
+var bs=document.querySelectorAll('button');
+for(var i=0;i<bs.length;i++){
+if(bs[i].textContent.indexOf('Users (Admin')>-1){btn=bs[i];break}
+}
+var list=document.getElementById('usersList');
+if(!btn||!list){setTimeout(setupToggle,500);return}
+var panel=list;
+while(panel&&!(panel.querySelector&&panel.querySelector('input[placeholder="Naam"]'))){
+panel=panel.parentElement;
+}
+if(!panel){return}
+btn.onclick=function(){
+var open=window.getComputedStyle(panel).display!='none';
+panel.style.display=open?'none':'block';
+if(!open&&window.renderUsers){renderUsers()}
+};
+}
+setupToggle();
+})();
+</script>
