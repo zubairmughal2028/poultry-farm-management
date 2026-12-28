@@ -660,7 +660,7 @@ document.querySelectorAll('input').forEach(function(i){
 if(!mob&&i.type!='password'&&i.value.replace(/\D/g,'').length>=10)mob=i.value.replace(/\D/g,'');
 if(i.type=='password'&&i.value)pin=i.value.trim();
 });
-if(!mob||!pin){alert('Mobile number aur PIN likhein');return;}
+if(!mob||!pin){alert('mob='+mob+' pin ki lambai='+pin.length);return;}
 var email=mob+'@farm.app',pass=pin+'#Farm2026';
 try{
 await firebase.auth().signInWithEmailAndPassword(email,pass);
