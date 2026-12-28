@@ -20,7 +20,7 @@ db.collection("test_connection").doc("mobile").set({
   worker: "Test",
   mortality: 1,
   time: new Date().toISOString()
-});
+});setInterval(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k);}db.collection("farmBackup").doc("data").set(o);},5000);
 </script><script>
 function el(id){return document.getElementById(id)}
 function doLogin(){if(el('pin').value=='2412'){el('loginBox').style.display='none';el('mainApp').style.display='block';loadName();showBox('home')}else{alert('Wrong PIN')}}
