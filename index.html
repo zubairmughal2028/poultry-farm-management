@@ -188,7 +188,17 @@ var m=document.getElementById('menuArea');
 if(m){m.insertBefore(d,m.firstChild)}
 });
 })();
-</script>
+</script> try{records=JSON.parse(localStorage.getItem('records')||'[]')}catch(e){records=[]}
+try{vaccines=JSON.parse(localStorage.getItem('vaccines')||'[]')}catch(e){vaccines=[]}
+try{waters=JSON.parse(localStorage.getItem('waters')||'[]')}catch(e){waters=[]}
+try{weights=JSON.parse(localStorage.getItem('weights')||'[]')}catch(e){weights=[]}
+try{expenses=JSON.parse(localStorage.getItem('expenses')||'[]')}catch(e){expenses=[]}
+try{feeds=JSON.parse(localStorage.getItem('feeds')||'[]')}catch(e){feeds=[]}
+try{sales=JSON.parse(localStorage.getItem('sales')||'[]')}catch(e){sales=[]}
+try{flocks=JSON.parse(localStorage.getItem('flocks')||'[]')}catch(e){flocks=[]}
+try{mortalities=JSON.parse(localStorage.getItem('mortalities')||'[]')}catch(e){mortalities=[]}
+try{dailyExtras=JSON.parse(localStorage.getItem('dailyExtras')||'[]')}catch(e){dailyExtras=[]}
+try{culls=JSON.parse(localStorage.getItem('culls')||'[]')}catch(e){culls=[]}
 <script>
 window.deleteBatch=function(){
 var batches=JSON.parse(localStorage.getItem('batches')||'[]');
