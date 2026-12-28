@@ -657,8 +657,8 @@ start();
 window.doLogin=async function(){
 var mob='',pin='';
 document.querySelectorAll('input').forEach(function(i){
-if((i.placeholder||'').toLowerCase().indexOf('mobile')>-1)mob=i.value.replace(/\D/g,'');
-if(i.type=='password')pin=i.value.trim();
+if(!mob&&i.type!='password'&&i.offsetParent&&i.value)mob=i.value.replace(/\D/g,'');
+if(i.type=='password'&&i.offsetParent)pin=i.value.trim();
 });
 if(!mob||!pin){alert('Mobile number aur PIN likhein');return;}
 var email=mob+'@farm.app',pass=pin+'#Farm2026';
