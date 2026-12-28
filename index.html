@@ -217,3 +217,37 @@ m.firstChild.appendChild(btn);
 }
 });
 </script>
+<script>
+(function(){
+var dataKeys=['records','vaccines','waters','weights','expenses','feeds','sales','flocks','mortalities','dailyExtras','culls'];
+var oSet=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){
+oSet.call(this,k,v);
+if(k!='_syncTime'){oSet.call(this,'_syncTime',String(Date.now()))}
+};
+var localFlocks=localStorage.getItem('batch1_flocks');
+var localEmpty=!localFlocks||localFlocks=='[]';
+if(!localEmpty&&!localStorage.getItem('_syncTime')){
+localStorage.setItem('_syncTime',String(Date.now()));
+}
+db.collection('farmBackup').doc('data').get().then(function(doc){
+if(!doc.exists){return}
+var cloud=doc.data();
+if(!cloud.batches){return}
+var cloudTime=Number(cloud._syncTime||0);
+var localTime=Number(localStorage.getItem('_syncTime')||0);
+var cloudHasData=cloud.batch1_flocks&&cloud.batch1_flocks!='[]';
+if(cloudTime>localTime||(localEmpty&&cloudHasData)){
+Object.keys(cloud).forEach(function(k){
+if(dataKeys.indexOf(k)<0){oSet.call(localStorage,k,cloud[k])}
+});
+oSet.call(localStorage,'_syncTime',String(cloudTime||Date.now()));
+if(sessionStorage.getItem('restored')!=String(cloudTime)){
+sessionStorage.setItem('restored',String(cloudTime));
+alert('Data Firebase se wapas aa gaya');
+location.reload();
+}
+}
+}).catch(function(e){console.log(e)});
+})();
+</script>
