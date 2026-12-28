@@ -337,3 +337,62 @@ b.style.color='#000';
 };
 })();
 </script>
+<script>
+(function(){
+function getUsers(){try{return JSON.parse(localStorage.getItem('appUsers')||'[]')}catch(e){return[]}}
+function saveUsers(u){localStorage.setItem('appUsers',JSON.stringify(u))}
+window.renderUsers=function(){
+var u=getUsers();var h='';
+u.forEach(function(x,i){
+h+='<div style="display:flex;justify-content:space-between;align-items:center;background:#f0f0f0;padding:8px;margin:5px 0;border-radius:8px">'
++'<span>'+(i+1)+'. <b>'+x.name+'</b><br>'+x.num+'<br>'+(x.role=='admin'?'👑 Admin':'👀 Viewer')+'</span>'
++'<button onclick="delUser('+i+')" style="background:#e53935;color:#fff;border:none;padding:8px 12px;border-radius:8px">Delete</button></div>';
+});
+if(u.length==0){h='<p>Abhi koi user nahi hai</p>'}
+el('usersList').innerHTML=h;
+el('usersCount').innerHTML='Users: '+u.length+' / 20';
+};
+window.addUser=function(){
+var name=el('uName').value.trim();
+var num=el('uNum').value.trim();
+var role=el('uRole').value;
+if(!name||!num){alert('Naam aur number dono likho');return}
+var u=getUsers();
+if(u.length>=20){alert('20 users poore ho gaye hain');return}
+for(var i=0;i<u.length;i++){if(u[i].num==num){alert('Ye number pehle se hai');return}}
+u.push({name:name,num:num,role:role});
+saveUsers(u);
+el('uName').value='';el('uNum').value='';
+renderUsers();
+};
+window.delUser=function(i){
+var u=getUsers();
+if(!confirm(u[i].name+' ko delete kar dein?')){return}
+u.splice(i,1);saveUsers(u);renderUsers();
+};
+window.openUsers=function(){
+el('usersPanel').style.display='block';
+renderUsers();
+};
+var oldLogin=window.doLogin;
+window.doLogin=function(){
+oldLogin();
+if(sessionStorage.getItem('mode')=='viewer'){return}
+if(el('usersBtn')){return}
+var m=el('menuArea');
+if(!m){return}
+var d=document.createElement('div');
+d.innerHTML='<button id="usersBtn" onclick="openUsers()" style="width:100%;padding:14px;margin:8px 0;background:#1565c0;color:#fff;border:none;border-radius:10px;font-size:17px">👥 Users (Admin / Viewer)</button>'
++'<div id="usersPanel" style="display:none;background:#fff;border:2px solid #1565c0;border-radius:12px;padding:12px;margin:8px 0">'
++'<h3>👥 Users</h3><p id="usersCount"></p>'
++'<input id="uName" placeholder="Naam" style="width:100%;padding:10px;margin:4px 0;box-sizing:border-box">'
++'<input id="uNum" placeholder="Mobile Number" type="tel" style="width:100%;padding:10px;margin:4px 0;box-sizing:border-box">'
++'<select id="uRole" style="width:100%;padding:10px;margin:4px 0">'
++'<option value="viewer">👀 Viewer</option>'
++'<option value="admin">👑 Admin</option></select>'
++'<button onclick="addUser()" style="width:100%;padding:12px;background:#4CAF50;color:#fff;border:none;border-radius:8px;font-size:16px">➕ Add User</button>'
++'<div id="usersList"></div></div>';
+m.insertBefore(d,m.firstChild);
+};
+})();
+</script>
