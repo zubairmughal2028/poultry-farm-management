@@ -436,3 +436,42 @@ oldDel(i);
 };
 })();
 </script>
+<script>
+(function(){
+var pinInput=null;
+document.querySelectorAll('input').forEach(function(x){
+if((x.placeholder||'').toLowerCase().indexOf('pin')>=0){pinInput=x}
+});
+if(pinInput&&!el('loginNum')){
+var numInput=document.createElement('input');
+numInput.id='loginNum';
+numInput.type='tel';
+numInput.placeholder='Mobile Number';
+numInput.value=localStorage.getItem('lastNum')||'';
+numInput.style.cssText=pinInput.style.cssText;
+numInput.style.marginBottom='8px';
+pinInput.parentNode.insertBefore(numInput,pinInput);
+}
+var oldLogin=window.doLogin;
+window.doLogin=function(){
+var num=el('loginNum')?el('loginNum').value.trim():'';
+var pin=pinInput?pinInput.value.trim():'';
+var u=[];
+try{u=JSON.parse(localStorage.getItem('appUsers')||'[]')}catch(e){}
+if(u.length>0){
+var found=null;
+u.forEach(function(x){if(x.num==num){found=x}});
+if(!found){alert('Ye number approved nahi hai');return}
+if(found.role=='admin'&&pin!='2412'){alert('Admin PIN ghalat hai');return}
+if(found.role=='viewer'&&pin!='1111'){alert('Viewer PIN ghalat hai');return}
+localStorage.setItem('lastNum',num);
+sessionStorage.setItem('myNum',num);
+sessionStorage.setItem('myRole',found.role);
+}
+var saved=localStorage.getItem('appUsers');
+localStorage.removeItem('appUsers');
+oldLogin();
+if(saved){localStorage.setItem('appUsers',saved)}
+};
+})();
+</script>
