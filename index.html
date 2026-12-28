@@ -189,3 +189,31 @@ if(m){m.insertBefore(d,m.firstChild)}
 });
 })();
 </script>
+<script>
+window.deleteBatch=function(){
+var batches=JSON.parse(localStorage.getItem('batches')||'[]');
+var cur=localStorage.getItem('currentBatch');
+if(batches.length<=1){alert('Ek hi batch hai, ye delete nahi ho sakta');return}
+var name='';
+batches.forEach(function(b){if(b.id==cur){name=b.name}});
+if(!confirm(name+' delete kar dun? Is batch ka sara data khatam ho jaye ga.')){return}
+if(!confirm('Pakka? Ye wapas nahi aaye ga.')){return}
+var dataKeys=['records','vaccines','waters','weights','expenses','feeds','sales','flocks','mortalities','dailyExtras','culls'];
+dataKeys.forEach(function(k){localStorage.removeItem(cur+'_'+k)});
+batches=batches.filter(function(b){return b.id!=cur});
+localStorage.setItem('batches',JSON.stringify(batches));
+localStorage.setItem('currentBatch',batches[0].id);
+alert(name+' delete ho gaya');
+location.reload();
+};
+window.addEventListener('load',function(){
+var m=document.getElementById('menuArea');
+if(m&&m.firstChild){
+var btn=document.createElement('button');
+btn.className='red';
+btn.innerHTML='🗑️ Ye Batch Delete Karo';
+btn.onclick=function(){deleteBatch()};
+m.firstChild.appendChild(btn);
+}
+});
+</script>
