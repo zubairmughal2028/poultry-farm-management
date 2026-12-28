@@ -316,3 +316,24 @@ if(m&&m.firstChild){m.firstChild.style.display='block'}
 };
 })();
 </script>
+<script>
+(function(){
+var oldSwitch=window.switchBatch;
+window.switchBatch=function(id){
+oldSwitch(id);
+if(sessionStorage.getItem('mode')!='viewer'){return}
+var m=el('menuArea');
+if(!m||!m.firstChild){return}
+var btns=m.firstChild.querySelectorAll('button');
+btns.forEach(function(b){
+if((b.getAttribute('onclick')||'').indexOf("'"+id+"'")>=0){
+b.style.background='#4CAF50';
+b.style.color='#fff';
+}else{
+b.style.background='#f0f0f0';
+b.style.color='#000';
+}
+});
+};
+})();
+</script>
