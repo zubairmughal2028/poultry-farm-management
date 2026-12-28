@@ -654,7 +654,7 @@ start();
 })();
 </script>
 <script>
-window.doLogin=async function(){
+window.doLoginOld=async function(){
 var mob='',pin='';
 document.querySelectorAll('input').forEach(function(i){
 if(!mob&&i.type!='password'&&i.value.replace(/\D/g,'').length>=10)mob=i.value.replace(/\D/g,'');
