@@ -608,3 +608,48 @@ if(changed){location.reload()}
 start();
 })();
 </script>
+<script>
+(function(){
+var myId=sessionStorage.getItem('mpDevice');
+if(!myId){myId='d'+Date.now()+Math.floor(Math.random()*99999);sessionStorage.setItem('mpDevice',myId)}
+var origSet=localStorage.setItem.bind(localStorage);
+var timer=null,ready=false;
+function gather(){
+var o={};
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);
+if(k.indexOf('firebase:')==0)continue;
+if(k=='appUsers')continue;
+o[k]=localStorage.getItem(k);
+}
+return o;
+}
+function push(){
+if(!ready)return;
+db.collection('appData').doc('mainData').set({data:gather(),by:myId,t:Date.now()}).catch(function(e){alert('Sync error: '+e.message)});
+}
+localStorage.setItem=function(k,v){
+origSet(k,v);
+if(k.indexOf('firebase:')==0||k=='appUsers')return;
+clearTimeout(timer);timer=setTimeout(push,800);
+};
+function start(){
+if(typeof db=='undefined'||!window.firebase||!firebase.auth){setTimeout(start,500);return}
+firebase.auth().onAuthStateChanged(function(u){
+if(!u)return;
+ready=true;
+db.collection('appData').doc('mainData').onSnapshot(function(doc){
+if(!doc.exists){push();return}
+var d=doc.data();
+if(d.by==myId)return;
+var changed=false;
+for(var k in d.data){
+if(localStorage.getItem(k)!=d.data[k]){origSet(k,d.data[k]);changed=true}
+}
+if(changed){location.reload()}
+},function(e){alert('Sync error: '+e.message)});
+});
+}
+start();
+})();
+</script>
