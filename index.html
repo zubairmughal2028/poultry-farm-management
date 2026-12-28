@@ -279,3 +279,40 @@ alert('Viewer Mode: sirf dekh sakte ho, entry nahi ho gi');
 }
 })();
 </script>
+<script>
+(function(){
+window.switchBatch=function(id){
+if(sessionStorage.getItem('mode')!='viewer'){
+localStorage.setItem('currentBatch',id);
+location.reload();
+return;
+}
+function load(k){try{return JSON.parse(localStorage.getItem(id+'_'+k)||'[]')}catch(e){return[]}}
+records=load('records');vaccines=load('vaccines');waters=load('waters');
+weights=load('weights');expenses=load('expenses');feeds=load('feeds');
+sales=load('sales');flocks=load('flocks');mortalities=load('mortalities');
+dailyExtras=load('dailyExtras');culls=load('culls');
+var m=el('menuArea');
+if(m&&m.firstChild){
+var btns=m.firstChild.querySelectorAll('button');
+btns.forEach(function(b){
+b.innerHTML=b.innerHTML.replace('✅ ','');
+if((b.getAttribute('onclick')||'').indexOf("'"+id+"'")>=0){
+b.innerHTML='✅ '+b.innerHTML;
+var h=m.firstChild.querySelector('h3');
+if(h){h.innerHTML='📦 Batches (Viewer)'}
+}
+});
+}
+showBox('home');
+};
+var oldLogin=window.doLogin;
+window.doLogin=function(){
+oldLogin();
+if(sessionStorage.getItem('mode')=='viewer'){
+var m=el('menuArea');
+if(m&&m.firstChild){m.firstChild.style.display='block'}
+}
+};
+})();
+</script>
