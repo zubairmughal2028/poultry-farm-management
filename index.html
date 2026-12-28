@@ -134,3 +134,58 @@ function sendWhatsApp(){var chooza=0,biki=0,sale=0,kharcha=0,feedBachi=0;for(var
 <div id="resetForm" class="box" style="display:none"><h3>⚙️ Settings</h3><input id="farmNameInput" placeholder="Farm / Batch name"><button class="gold" onclick="saveName()">✏️ Save Name</button><button onclick="sendWhatsApp()">📤 Send WhatsApp Backup</button><h3>🔄 New Batch</h3><p><b>Warning:</b> This will delete all old data. Send WhatsApp Backup first.</p><button class="red" onclick="newBatch()">🔄 Start New Batch</button></div>
 <div class="nav"><button onclick="showBox('home')"><span>🏠</span>Home</button><button onclick="showBox('recordForm')"><span>📋</span>Record</button><button class="plus" onclick="showBox('dailyForm')"><span>+</span></button><button onclick="showBox('dailyReportForm')"><span>📊</span>Report</button><button onclick="showBox('resetForm')"><span>⚙️</span>Settings</button></div>
 </div></body></html>
+<script>
+(function(){
+var dataKeys=['records','vaccines','waters','weights','expenses','feeds','sales','flocks','mortalities','dailyExtras','culls'];
+var batches=null;
+try{batches=JSON.parse(localStorage.getItem('batches'))}catch(e){}
+if(!batches){
+batches=[{id:'batch1',name:'Batch 1'}];
+localStorage.setItem('batches',JSON.stringify(batches));
+dataKeys.forEach(function(k){
+var v=localStorage.getItem(k);
+if(v&&!localStorage.getItem('batch1_'+k)){localStorage.setItem('batch1_'+k,v)}
+});
+}
+var cur=localStorage.getItem('currentBatch')||'batch1';
+localStorage.setItem('currentBatch',cur);
+function load(k){try{return JSON.parse(localStorage.getItem(cur+'_'+k)||'[]')}catch(e){return[]}}
+records=load('records');vaccines=load('vaccines');waters=load('waters');
+weights=load('weights');expenses=load('expenses');feeds=load('feeds');
+sales=load('sales');flocks=load('flocks');mortalities=load('mortalities');
+dailyExtras=load('dailyExtras');culls=load('culls');
+var oSet=Storage.prototype.setItem;
+var oGet=Storage.prototype.getItem;
+var oRem=Storage.prototype.removeItem;
+function pk(k){return dataKeys.indexOf(k)>=0?cur+'_'+k:k}
+Storage.prototype.setItem=function(k,v){return oSet.call(this,pk(k),v)};
+Storage.prototype.getItem=function(k){return oGet.call(this,pk(k))};
+Storage.prototype.removeItem=function(k){return oRem.call(this,pk(k))};
+window.newBatch=function(){
+var name=prompt('New Batch ka naam likho','Batch '+(batches.length+1));
+if(!name){return}
+var id='batch'+Date.now();
+batches.push({id:id,name:name});
+localStorage.setItem('batches',JSON.stringify(batches));
+localStorage.setItem('currentBatch',id);
+alert(name+' zero se start ho gaya');
+location.reload();
+};
+window.switchBatch=function(id){
+localStorage.setItem('currentBatch',id);
+location.reload();
+};
+window.addEventListener('load',function(){
+var d=document.createElement('div');
+d.className='box';
+var h='<h3>📦 Batches</h3>';
+batches.forEach(function(b){
+h+='<button onclick="switchBatch(\''+b.id+'\')" style="'+(b.id==cur?'':'background:#37474f')+'">'+(b.id==cur?'✅ ':'')+b.name+'</button>';
+});
+h+='<button class="gold" onclick="newBatch()">➕ New Batch (Zero Se)</button>';
+d.innerHTML=h;
+var m=document.getElementById('menuArea');
+if(m){m.insertBefore(d,m.firstChild)}
+});
+})();
+</script>
