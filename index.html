@@ -498,3 +498,20 @@ var oldDel=window.delUser;
 window.delUser=function(i){oldDel(i);pushUsers()};
 })();
 </script>
+<script>
+(function(){
+window.renderUsers=function(){
+var u=[];
+try{u=JSON.parse(localStorage.getItem('appUsers')||'[]')}catch(e){}
+var h='';
+u.forEach(function(x,i){
+h+='<div style="display:flex;justify-content:space-between;align-items:center;background:#f0f0f0;padding:8px;margin:5px 0;border-radius:8px">'
++'<span style="flex:1;text-align:left">'+(i+1)+'. <b>'+x.name+'</b><br>'+x.num+'<br>'+(x.role=='admin'?'👑 Admin':'👀 Viewer')+'</span>'
++'<button onclick="delUser('+i+')" style="width:auto;flex:0 0 auto;margin-left:10px;background:#e53935;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:14px">Delete</button></div>';
+});
+if(u.length==0){h='<p>Abhi koi user nahi hai</p>'}
+el('usersList').innerHTML=h;
+el('usersCount').innerHTML='Users: '+u.length+' / 20';
+};
+})();
+</script>
