@@ -665,7 +665,7 @@ var email=mob+'@farm.app',pass=pin+'#Farm2026';
 try{
 await firebase.auth().signInWithEmailAndPassword(email,pass);
 }catch(e){alert('Firebase: '+e.code);
-if(firebase.auth().currentUser){localStorage.setItem('farmLoggedIn','1');showBox('home');return;}var users=[];
+alert('test');if(firebase.auth().currentUser){localStorage.setItem('farmLoggedIn','1');showBox('home');return;}var users=[];
 try{users=JSON.parse(localStorage.getItem('appUsers')||'[]');}catch(_){}
 var ok=users.some(function(u){
 var m=String(u.mobile||u.mob||u.phone||'').replace(/\D/g,'');
