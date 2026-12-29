@@ -794,4 +794,17 @@ s.push(k+' = '+localStorage.getItem(k).length);
 }
 alert(s.join('\n'));
 },2000);
+</script> <script>
+setTimeout(function(){
+if(sessionStorage.getItem('restored'))return;
+firebase.firestore().collection('farmBackup').doc('data').get().then(function(d){
+var o=d.data();
+Object.keys(o).forEach(function(k){
+if(k!=='_syncTime')localStorage.setItem(k,o[k]);
+});
+sessionStorage.setItem('restored','1');
+alert('Data wapis aa gaya');
+location.reload();
+}).catch(function(e){alert('Error: '+e.message)});
+},3000);
 </script>
