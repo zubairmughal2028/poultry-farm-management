@@ -785,4 +785,13 @@ b.style.background=(bm[1]==n)?'#1a7f37':'#ffffff';
 b.style.color=(bm[1]==n)?'#fff':'#000';
 }});
 };
+</script> <script>
+setTimeout(function(){
+var s=[];
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);
+s.push(k+' = '+localStorage.getItem(k).length);
+}
+alert(s.join('\n'));
+},2000);
 </script>
