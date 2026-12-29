@@ -787,16 +787,19 @@ b.style.color=(bm[1]==n)?'#fff':'#000';
 };
 </script> <script>
 setTimeout(function(){
-if(sessionStorage.getItem('r2'))return;
-firebase.firestore().collection('appData').doc('mainData').get().then(function(d){
+if(sessionStorage.getItem('r3'))return;
+var ref=firebase.firestore().collection('appData').doc('mainData');
+ref.get().then(function(d){
 var o=d.data().data,best='';
 Object.keys(o).forEach(function(k){
 if(k.indexOf('__snap')==0&&o[k].length>best.length)best=o[k];
 });
-var s=JSON.parse(best),n=0;
-Object.keys(s).forEach(function(k){localStorage.setItem(k,s[k]);n++});
-sessionStorage.setItem('r2','1');
-alert('Restore ho gaya: '+n);
+var s=JSON.parse(best);
+Object.keys(s).forEach(function(k){localStorage.setItem(k,s[k])});
+return ref.set({data:s},{merge:true});
+}).then(function(){
+sessionStorage.setItem('r3','1');
+alert('Cloud restore ho gaya');
 location.reload();
 }).catch(function(e){alert('Error: '+e.message)});
 },3000);
