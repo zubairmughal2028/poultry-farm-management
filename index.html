@@ -732,4 +732,18 @@ b.style.background=(bm[1]==m[1])?'#1a7f37':'';
 b.style.color=(bm[1]==m[1])?'#fff':'';
 }});
 });
+</script> <script>
+var _sb=switchBatch;
+switchBatch=function(id){
+_sb(id);
+try{currentBatch=id}catch(e){}
+var n=id.replace('batch','');
+document.querySelectorAll('button').forEach(function(b){
+var bm=(b.innerText||'').match(/Batch\s*([1-4])\s*$/);
+if(bm){
+b.innerText=(bm[1]==n?'✅ ':'')+'Batch '+bm[1];
+b.style.background=(bm[1]==n)?'#1a7f37':'#ffffff';
+b.style.color=(bm[1]==n)?'#fff':'#000';
+}});
+};
 </script>
