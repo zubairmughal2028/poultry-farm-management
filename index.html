@@ -707,4 +707,16 @@ window.addEventListener('load',function(){
 var id=localStorage.getItem('currentBatch');
 if(id)switchBatch(id);
 });
+</script> <script>
+document.addEventListener('click',function(e){
+var t=(e.target.innerText||'').trim();
+var m=t.match(/^Batch\s*([1-4])$/);
+if(!m)return;
+switchBatch('batch'+m[1]);
+document.querySelectorAll('button').forEach(function(b){
+if(/^Batch\s*[1-4]$/.test((b.innerText||'').trim())){
+b.style.background=(b.innerText.trim()==t)?'#1a7f37':'';
+b.style.color=(b.innerText.trim()==t)?'#fff':'';
+}});
+});
 </script>
