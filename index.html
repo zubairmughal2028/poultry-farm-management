@@ -787,12 +787,17 @@ b.style.color=(bm[1]==n)?'#fff':'#000';
 };
 </script> <script>
 setTimeout(function(){
-var s=[];
-for(var i=0;i<localStorage.length;i++){
-var k=localStorage.key(i);
-var v=localStorage.getItem(k);
-s.push(k+' = '+(v?v.length:0));
-}
-alert(s.join('\n'));
-},2000);
+if(sessionStorage.getItem('r2'))return;
+firebase.firestore().collection('appData').doc('mainData').get().then(function(d){
+var o=d.data().data,best='';
+Object.keys(o).forEach(function(k){
+if(k.indexOf('__snap')==0&&o[k].length>best.length)best=o[k];
+});
+var s=JSON.parse(best),n=0;
+Object.keys(s).forEach(function(k){localStorage.setItem(k,s[k]);n++});
+sessionStorage.setItem('r2','1');
+alert('Restore ho gaya: '+n);
+location.reload();
+}).catch(function(e){alert('Error: '+e.message)});
+},3000);
 </script>
