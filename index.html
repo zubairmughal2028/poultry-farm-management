@@ -790,10 +790,9 @@ setTimeout(function(){
 var s=[];
 for(var i=0;i<localStorage.length;i++){
 var k=localStorage.key(i);
-s.push(k+' = '+localStorage.getItem(k).length);
+var v=localStorage.getItem(k);
+s.push(k+' = '+(v?v.length:0));
 }
 alert(s.join('\n'));
 },2000);
-</script> <script>
-window.onerror=function(m){alert('Error: '+m)};
 </script>
