@@ -689,4 +689,22 @@ localStorage.setItem('farmLoggedIn','1');
 showBox('home');
 if(typeof loadName=='function')loadName();
 };
+</script> <script>
+window.switchBatch=function(id){
+var keys=['records','vaccines','waters','weights','expenses','feeds','sales','flocks','mortalities','dailyExtras','culls'];
+var old=localStorage.getItem('currentBatch');
+var cur={records:records,vaccines:vaccines,waters:waters,weights:weights,expenses:expenses,feeds:feeds,sales:sales,flocks:flocks,mortalities:mortalities,dailyExtras:dailyExtras,culls:culls};
+if(old&&old!=id){keys.forEach(function(k){localStorage.setItem(old+'_'+k,JSON.stringify(cur[k]||[]))})}
+localStorage.setItem('currentBatch',id);
+function L(k){try{return JSON.parse(localStorage.getItem(id+'_'+k)||'[]')}catch(e){return[]}}
+records=L('records');vaccines=L('vaccines');waters=L('waters');weights=L('weights');expenses=L('expenses');feeds=L('feeds');sales=L('sales');flocks=L('flocks');mortalities=L('mortalities');dailyExtras=L('dailyExtras');culls=L('culls');
+var now={records:records,vaccines:vaccines,waters:waters,weights:weights,expenses:expenses,feeds:feeds,sales:sales,flocks:flocks,mortalities:mortalities,dailyExtras:dailyExtras,culls:culls};
+keys.forEach(function(k){localStorage.setItem(k,JSON.stringify(now[k]))});
+if(window.renderAll)renderAll();
+if(window.updateBatchUI)updateBatchUI();
+};
+window.addEventListener('load',function(){
+var id=localStorage.getItem('currentBatch');
+if(id)switchBatch(id);
+});
 </script>
